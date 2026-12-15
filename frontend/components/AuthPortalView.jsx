@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ChevronDown, ChevronUp, Loader2, ShieldCheck, UserCheck } from 'lucide-react';
+import { InteractiveHoverButton } from '@/registry/magicui/interactive-hover-button';
 import { apiClient } from '../api/client.js';
 import { signInWithGoogle } from '../lib/firebase.js';
 
@@ -202,27 +203,26 @@ export function AuthPortalView({ hasAdmins, onAuthComplete }) {
                   )}
 
                   {!(mode === 'admin_login' && showAdminRegister) && (
-                    <button
-                      type="button"
+                    <InteractiveHoverButton
                       disabled={submitting}
                       onClick={() => void handleGoogleAuth(false)}
-                      className="w-full inline-flex items-center justify-center gap-2.5 px-4 py-2.5 text-xs font-medium text-white bg-[#13294B] rounded-md hover:bg-[#1B3A6B] disabled:opacity-60 transition-colors"
+                      className="w-full"
+                      icon={
+                        submitting ? (
+                          <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                        ) : (
+                          <span className="w-5 h-5 rounded-sm bg-white border border-[#E2E6EC] flex items-center justify-center shrink-0">
+                            <GoogleGlyph />
+                          </span>
+                        )
+                      }
                     >
-                      {submitting ? (
-                        <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-                      ) : (
-                        <span className="w-5 h-5 rounded-sm bg-white flex items-center justify-center shrink-0">
-                          <GoogleGlyph />
-                        </span>
-                      )}
-                      <span>
-                        {submitting
-                          ? 'Authenticating with Google...'
-                          : mode === 'admin_login'
-                          ? 'Sign in with Google (Admin)'
-                          : 'Continue with Google'}
-                      </span>
-                    </button>
+                      {submitting
+                        ? 'Authenticating with Google...'
+                        : mode === 'admin_login'
+                        ? 'Sign in with Google (Admin)'
+                        : 'Continue with Google'}
+                    </InteractiveHoverButton>
                   )}
 
                   {mode === 'admin_login' && (
@@ -299,25 +299,24 @@ export function AuthPortalView({ hasAdmins, onAuthComplete }) {
                               </div>
                             </div>
 
-                            <button
-                              type="button"
+                            <InteractiveHoverButton
                               disabled={submitting}
                               onClick={() => void handleGoogleAuth(true)}
-                              className="w-full inline-flex items-center justify-center gap-2.5 px-4 py-2.5 text-xs font-medium text-white bg-[#13294B] rounded-md hover:bg-[#1B3A6B] disabled:opacity-60 transition-colors"
+                              className="w-full"
+                              icon={
+                                submitting ? (
+                                  <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                                ) : (
+                                  <span className="w-5 h-5 rounded-sm bg-white border border-[#E2E6EC] flex items-center justify-center shrink-0">
+                                    <GoogleGlyph />
+                                  </span>
+                                )
+                              }
                             >
-                              {submitting ? (
-                                <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-                              ) : (
-                                <span className="w-5 h-5 rounded-sm bg-white flex items-center justify-center shrink-0">
-                                  <GoogleGlyph />
-                                </span>
-                              )}
-                              <span>
-                                {submitting
-                                  ? 'Registering with Google...'
-                                  : 'Register Admin with Google'}
-                              </span>
-                            </button>
+                              {submitting
+                                ? 'Registering with Google...'
+                                : 'Register Admin with Google'}
+                            </InteractiveHoverButton>
                           </motion.div>
                         )}
                       </AnimatePresence>
