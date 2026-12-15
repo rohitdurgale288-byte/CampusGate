@@ -15,6 +15,7 @@ const adminApp = getApps().length
 export const adminAuth = getAuth(adminApp);
 
 const customGoogleClientId = (process.env.GOOGLE_CLIENT_ID || '').trim();
+export const HAS_CUSTOM_GOOGLE_CLIENT_ID = Boolean(customGoogleClientId);
 export const FIREBASE_OAUTH_CLIENT_ID =
   customGoogleClientId || firebaseConfig.oAuthClientId || '';
 

@@ -33,7 +33,7 @@ import { RegisterVisitorView } from './components/RegisterVisitorView.jsx';
 import { VisitorDrawer } from './components/VisitorDrawer.jsx';
 import { VisitorLogView } from './components/VisitorLogView.jsx';
 import { VisitorSelfServicePortal } from './components/VisitorSelfServicePortal.jsx';
-import { subscribeToAuth } from './lib/firebase.js';
+import { configureAuthProvider, subscribeToAuth } from './lib/firebase.js';
 
 const NAV_ITEMS = [
   { path: '/', label: 'Reception Desk', Icon: LayoutDashboard },
@@ -70,6 +70,10 @@ function CampusGateWorkspace() {
     try {
       setLoadError(null);
       const res = await apiClient.bootstrap();
+      configureAuthProvider({
+        authMode: res?.authMode,
+        googleClientId: res?.googleClientId,
+      });
       setData(res);
     } catch (err) {
       setLoadError(err instanceof Error ? err.message : 'Unable to reach campus server.');

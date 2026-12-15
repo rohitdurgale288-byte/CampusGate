@@ -8,7 +8,7 @@ import {
 } from 'firebase/auth';
 import defaultFirebaseConfig from '../../firebase-applet-config.json';
 
-const CUSTOM_GOOGLE_CLIENT_ID = (import.meta.env.VITE_GOOGLE_CLIENT_ID || '').trim();
+let runtimeGoogleClientId = (import.meta.env.VITE_GOOGLE_CLIENT_ID || '').trim();
 const PORTAL_MODE_KEY = 'cvms_portal_mode';
 const DIRECT_OAUTH_SESSION_KEY = 'cvms_google_oauth_session';
 
@@ -24,18 +24,28 @@ const firebaseConfig =
       }
     : defaultFirebaseConfig;
 
-let app = null;
-let auth = null;
-let googleAuthProvider = null;
+let firebaseAuthInstance = null;
+let googleAuthProviderInstance = null;
 
-if (!CUSTOM_GOOGLE_CLIENT_ID) {
-  app = getApps().length ? getApp() : initializeApp(firebaseConfig);
-  auth = getAuth(app);
-  googleAuthProvider = new GoogleAuthProvider();
-  googleAuthProvider.setCustomParameters({ prompt: 'select_account' });
+function ensureFirebaseAuth() {
+  if (!firebaseAuthInstance) {
+    const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+    firebaseAuthInstance = getAuth(app);
+    googleAuthProviderInstance = new GoogleAuthProvider();
+    googleAuthProviderInstance.setCustomParameters({ prompt: 'select_account' });
+  }
+  return { auth: firebaseAuthInstance, googleAuthProvider: googleAuthProviderInstance };
 }
 
-export { auth, googleAuthProvider };
+export function getActiveGoogleClientId() {
+  return runtimeGoogleClientId;
+}
+
+export function configureAuthProvider({ authMode, googleClientId }) {
+  if (authMode === 'google_oauth' && googleClientId) {
+    runtimeGoogleClientId = String(googleClientId).trim();
+  }
+}
 
 const directAuthListeners = new Set();
 let directMemorySession = null;
@@ -129,7 +139,9 @@ export function setPortalMode(mode) {
 }
 
 export const signInWithGoogle = async () => {
-  if (!CUSTOM_GOOGLE_CLIENT_ID) {
+  const clientId = getActiveGoogleClientId();
+  if (!clientId) {
+    const { auth, googleAuthProvider } = ensureFirebaseAuth();
     return signInWithPopup(auth, googleAuthProvider);
   }
 
@@ -140,7 +152,7 @@ export const signInWithGoogle = async () => {
 
   return new Promise((resolve, reject) => {
     const tokenClient = window.google.accounts.oauth2.initTokenClient({
-      client_id: CUSTOM_GOOGLE_CLIENT_ID,
+      client_id: clientId,
       scope: 'openid email profile',
       callback: async (tokenResponse) => {
         if (!tokenResponse || tokenResponse.error || !tokenResponse.access_token) {
@@ -188,7 +200,8 @@ export const signInWithGoogle = async () => {
 
 export const logOut = async () => {
   setPortalMode('');
-  if (!CUSTOM_GOOGLE_CLIENT_ID) {
+  if (!getActiveGoogleClientId()) {
+    const { auth } = ensureFirebaseAuth();
     await signOut(auth);
     return;
   }
@@ -204,7 +217,8 @@ export const logOut = async () => {
 };
 
 export const subscribeToAuth = (callback) => {
-  if (!CUSTOM_GOOGLE_CLIENT_ID) {
+  if (!getActiveGoogleClientId()) {
+    const { auth } = ensureFirebaseAuth();
     return onAuthStateChanged(auth, callback);
   }
   directAuthListeners.add(callback);
@@ -225,7 +239,8 @@ export async function authFetch(input, init = {}, allowAnonymous = false) {
     headers.set('X-Portal-Mode', portalMode);
   }
 
-  if (!CUSTOM_GOOGLE_CLIENT_ID) {
+  if (!getActiveGoogleClientId()) {
+    const { auth } = ensureFirebaseAuth();
     await auth.authStateReady();
     const user = auth.currentUser;
     if (user) {

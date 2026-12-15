@@ -32,6 +32,7 @@ import {
 } from './db.js';
 import {
   FIREBASE_OAUTH_CLIENT_ID,
+  HAS_CUSTOM_GOOGLE_CLIENT_ID,
   requireFirebaseAuth,
   verifyBearerToken,
 } from './firebase-admin.js';
@@ -173,6 +174,7 @@ export function createBackendApp() {
         res.json({
           session: null,
           hasAdmins,
+          authMode: HAS_CUSTOM_GOOGLE_CLIENT_ID ? 'google_oauth' : 'firebase',
           googleClientId: FIREBASE_OAUTH_CLIENT_ID,
           visitors: [],
           buildings: [],
@@ -189,6 +191,7 @@ export function createBackendApp() {
         res.json({
           session: null,
           hasAdmins,
+          authMode: HAS_CUSTOM_GOOGLE_CLIENT_ID ? 'google_oauth' : 'firebase',
           googleClientId: FIREBASE_OAUTH_CLIENT_ID,
           visitors: [],
           buildings: [],
@@ -208,6 +211,7 @@ export function createBackendApp() {
         res.json({
           session,
           hasAdmins,
+          authMode: HAS_CUSTOM_GOOGLE_CLIENT_ID ? 'google_oauth' : 'firebase',
           googleClientId: FIREBASE_OAUTH_CLIENT_ID,
           visitors: scopedVisitors,
           buildings: activeBuildings,
@@ -238,6 +242,7 @@ export function createBackendApp() {
       res.json({
         session,
         hasAdmins,
+        authMode: HAS_CUSTOM_GOOGLE_CLIENT_ID ? 'google_oauth' : 'firebase',
         googleClientId: FIREBASE_OAUTH_CLIENT_ID,
         visitors: allVisitors,
         buildings: allBuildings,
