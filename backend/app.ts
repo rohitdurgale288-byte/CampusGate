@@ -4,12 +4,10 @@ import {
   createEmptyStore,
   generateInviteCode,
   generatePassCode,
-  hashPassword,
   loadStore,
   saveStore,
   signSessionToken,
   toPublicAdminSummary,
-  verifyPassword,
   verifySessionToken,
 } from './store.ts';
 import type {
@@ -45,7 +43,7 @@ function parseCookies(cookieHeader: string | undefined): Record<string, string> 
   return result;
 }
 
-function setSessionCookie(req: Request, res: Response, session: AuthSession): void {
+function setSessionCookie(req: Request, res: Response, session: AuthSession): string {
   const token = signSessionToken(session);
   const isHttps =
     req.secure || req.headers['x-forwarded-proto']?.toString().includes('https');
@@ -56,6 +54,7 @@ function setSessionCookie(req: Request, res: Response, session: AuthSession): vo
     sameSite: isHttps ? 'none' : 'lax',
     secure: Boolean(isHttps),
   });
+  return token;
 }
 
 function clearSessionCookie(req: Request, res: Response): void {
@@ -160,13 +159,17 @@ async function verifyGoogleAccessToken(accessToken: string): Promise<{
   const expectedClientId = getConfiguredGoogleClientId();
   if (expectedClientId) {
     const tokenResp = await fetch(
-      `https://www.googleapis.com/oauth2/v3/tokeninfo?access_token=${encodeURIComponent(accessToken)}`
+      `https://oauth2.googleapis.com/tokeninfo?access_token=${encodeURIComponent(accessToken)}`
     );
     if (!tokenResp.ok) {
       throw new Error('Invalid or expired Google access token.');
     }
-    const tokenInfo = (await tokenResp.json()) as GoogleTokenInfoResponse;
-    const tokenAudience = tokenInfo.aud || tokenInfo.azp;
+    const tokenInfo = (await tokenResp.json()) as GoogleTokenInfoResponse & {
+      audience?: string;
+      issued_to?: string;
+    };
+    const tokenAudience =
+      tokenInfo.aud || tokenInfo.azp || tokenInfo.audience || tokenInfo.issued_to;
     if (tokenAudience && tokenAudience !== expectedClientId) {
       throw new Error('Google OAuth client mismatch.');
     }
@@ -194,7 +197,11 @@ export function createBackendApp(): express.Router {
 
   router.use((req: AuthenticatedRequest, _res: Response, next: NextFunction) => {
     const cookies = parseCookies(req.headers.cookie);
-    req.session = verifySessionToken(cookies[COOKIE_NAME]);
+    const authHeader = req.headers.authorization;
+    const bearerToken = authHeader?.startsWith('Bearer ')
+      ? authHeader.slice(7).trim()
+      : undefined;
+    req.session = verifySessionToken(bearerToken || cookies[COOKIE_NAME]);
     next();
   });
 
@@ -280,33 +287,6 @@ export function createBackendApp(): express.Router {
     });
   });
 
-  // Normal visitor registration / sign-in via form
-  router.post('/auth/visitor', (req: Request, res: Response) => {
-    const name = String(req.body?.name ?? '').trim();
-    const email = String(req.body?.email ?? '').trim().toLowerCase();
-
-    if (!name || name.length < 2) {
-      res.status(400).json({ error: 'Full name is required.' });
-      return;
-    }
-    if (!isValidEmail(email)) {
-      res.status(400).json({ error: 'Enter a valid email address.' });
-      return;
-    }
-
-    const session: AuthSession = {
-      type: 'visitor',
-      name,
-      email,
-      authProvider: 'visitor_form',
-      role: 'Registered Visitor',
-      gateAssignment: 'Self-Service Portal',
-    };
-
-    setSessionCookie(req, res, session);
-    res.json({ session });
-  });
-
   // Direct Google OAuth credential verification for Visitors and Admins
   router.post('/auth/google', async (req: Request, res: Response) => {
     try {
@@ -339,8 +319,8 @@ export function createBackendApp(): express.Router {
           role: 'Registered Visitor',
           gateAssignment: 'Self-Service Portal',
         };
-        setSessionCookie(req, res, session);
-        res.json({ session });
+        const sessionToken = setSessionCookie(req, res, session);
+        res.json({ session, sessionToken });
         return;
       }
 
@@ -369,17 +349,23 @@ export function createBackendApp(): express.Router {
           role: existingAdmin.role,
           gateAssignment: existingAdmin.gateAssignment,
         };
-        setSessionCookie(req, res, session);
-        res.json({ session });
+        const sessionToken = setSessionCookie(req, res, session);
+        res.json({ session, sessionToken });
         return;
       }
 
-      // Not yet registered as admin: allow if 0 admins (initial bootstrap) OR valid invite code
+      // Not yet registered as admin: allow if primary owner (Rohit), 0 admins (bootstrap), or valid invite code
+      const ownerEmail = (
+        process.env.ADMIN_OWNER_EMAIL || 'durgalerohit6@gmail.com'
+      )
+        .trim()
+        .toLowerCase();
       const isBootstrap = store.admins.length === 0;
-      if (!isBootstrap && inviteCode !== store.adminInviteCode.toUpperCase()) {
+      const isOwner = googleUser.email === ownerEmail;
+      if (!isBootstrap && !isOwner && inviteCode !== store.adminInviteCode.toUpperCase()) {
         res.status(403).json({
           error:
-            'This Google account is not authorized as an administrator. Provide a valid Admin Invite Code or register as a Visitor.',
+            'This Google account is not authorized as an administrator. Provide a valid Admin Invite Code or sign in as a Visitor.',
         });
         return;
       }
@@ -389,7 +375,7 @@ export function createBackendApp(): express.Router {
         id: `adm_${crypto.randomUUID().slice(0, 8)}`,
         name: googleUser.name,
         email: googleUser.email,
-        role: isBootstrap ? 'System Administrator' : requestedRole,
+        role: isBootstrap || isOwner ? 'System Administrator' : requestedRole,
         gateAssignment: requestedGate,
         passwordSalt: null,
         passwordHash: null,
@@ -404,9 +390,10 @@ export function createBackendApp(): express.Router {
         actor: newAdmin.name,
         action: 'Policy Updated',
         visitorName: newAdmin.email,
-        details: isBootstrap
-          ? 'Initial System Administrator provisioned via Google Sign-In.'
-          : `Authorized administrator registered via Google Sign-In (${newAdmin.role}).`,
+        details:
+          isBootstrap || isOwner
+            ? 'System Administrator signed in via Google.'
+            : `Authorized administrator registered via Google Sign-In (${newAdmin.role}).`,
       });
       saveStore(store);
 
@@ -419,142 +406,13 @@ export function createBackendApp(): express.Router {
         role: newAdmin.role,
         gateAssignment: newAdmin.gateAssignment,
       };
-      setSessionCookie(req, res, session);
-      res.json({ session });
+      const sessionToken = setSessionCookie(req, res, session);
+      res.json({ session, sessionToken });
     } catch (err) {
       res.status(401).json({
         error: err instanceof Error ? err.message : 'Google authentication failed.',
       });
     }
-  });
-
-  // Admin Registration (Admin-only flow)
-  router.post('/auth/admin/register', (req: Request, res: Response) => {
-    const name = String(req.body?.name ?? '').trim();
-    const email = String(req.body?.email ?? '').trim().toLowerCase();
-    const password = String(req.body?.password ?? '');
-    const inviteCode = String(req.body?.inviteCode ?? '').trim().toUpperCase();
-    const role = VALID_ROLES.includes(req.body?.role)
-      ? (req.body.role as StaffRole)
-      : 'Front Desk Reception';
-    const gateAssignment =
-      String(req.body?.gateAssignment ?? '').trim() || 'Main Campus Gate';
-
-    if (!name || name.length < 2) {
-      res.status(400).json({ error: 'Administrator full name is required.' });
-      return;
-    }
-    if (!isValidEmail(email)) {
-      res.status(400).json({ error: 'Enter a valid institutional email address.' });
-      return;
-    }
-    if (password.length < 8) {
-      res.status(400).json({ error: 'Password must be at least 8 characters.' });
-      return;
-    }
-
-    const store = loadStore();
-    const isBootstrap = store.admins.length === 0;
-
-    if (!isBootstrap && inviteCode !== store.adminInviteCode.toUpperCase()) {
-      res.status(403).json({
-        error:
-          'Invalid Admin Invite Code. Obtain the current invite code from an existing administrator.',
-      });
-      return;
-    }
-
-    if (store.admins.some((a) => a.email.toLowerCase() === email)) {
-      res.status(409).json({
-        error: 'An administrator account already exists for this email address.',
-      });
-      return;
-    }
-
-    const { salt, hash } = hashPassword(password);
-    const now = new Date().toISOString();
-    const newAdmin: AdminAccount = {
-      id: `adm_${crypto.randomUUID().slice(0, 8)}`,
-      name,
-      email,
-      role: isBootstrap ? 'System Administrator' : role,
-      gateAssignment,
-      passwordSalt: salt,
-      passwordHash: hash,
-      googleEnabled: true,
-      createdAt: now,
-      lastLoginAt: now,
-    };
-
-    store.admins.push(newAdmin);
-    store.auditLog.unshift({
-      id: `aud_${crypto.randomUUID().slice(0, 8)}`,
-      timestamp: now,
-      actor: newAdmin.name,
-      action: 'Policy Updated',
-      visitorName: newAdmin.email,
-      details: isBootstrap
-        ? 'Primary System Administrator account created.'
-        : `New administrator registered (${newAdmin.role}).`,
-    });
-    saveStore(store);
-
-    const session: AuthSession = {
-      type: 'admin',
-      adminId: newAdmin.id,
-      name: newAdmin.name,
-      email: newAdmin.email,
-      authProvider: 'credentials',
-      role: newAdmin.role,
-      gateAssignment: newAdmin.gateAssignment,
-    };
-
-    setSessionCookie(req, res, session);
-    res.status(201).json({ session });
-  });
-
-  // Admin Login (Email & Password)
-  router.post('/auth/admin/login', (req: Request, res: Response) => {
-    const email = String(req.body?.email ?? '').trim().toLowerCase();
-    const password = String(req.body?.password ?? '');
-
-    if (!isValidEmail(email) || !password) {
-      res.status(400).json({ error: 'Email and password are required.' });
-      return;
-    }
-
-    const store = loadStore();
-    const admin = store.admins.find((a) => a.email.toLowerCase() === email);
-    if (!admin || !admin.passwordSalt || !admin.passwordHash) {
-      res.status(401).json({
-        error:
-          admin && !admin.passwordHash
-            ? 'This account uses Google Sign-In. Continue with Google instead.'
-            : 'Invalid administrator credentials.',
-      });
-      return;
-    }
-
-    if (!verifyPassword(password, admin.passwordSalt, admin.passwordHash)) {
-      res.status(401).json({ error: 'Invalid administrator credentials.' });
-      return;
-    }
-
-    admin.lastLoginAt = new Date().toISOString();
-    saveStore(store);
-
-    const session: AuthSession = {
-      type: 'admin',
-      adminId: admin.id,
-      name: admin.name,
-      email: admin.email,
-      authProvider: 'credentials',
-      role: admin.role,
-      gateAssignment: admin.gateAssignment,
-    };
-
-    setSessionCookie(req, res, session);
-    res.json({ session });
   });
 
   router.post('/auth/logout', (req: Request, res: Response) => {
@@ -1046,8 +904,8 @@ export function createBackendApp(): express.Router {
       }
     }
 
-    setSessionCookie(req, res, updated);
-    res.json({ session: updated });
+    const sessionToken = setSessionCookie(req, res, updated);
+    res.json({ session: updated, sessionToken });
   });
 
   router.post('/reset', requireAdmin, (req: AuthenticatedRequest, res: Response) => {

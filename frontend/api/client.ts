@@ -8,14 +8,53 @@ import type {
   WatchlistEntry,
 } from '../types/visitor';
 
+const TOKEN_STORAGE_KEY = 'cvms_session_token';
+
+function getStoredToken(): string | null {
+  try {
+    return window.sessionStorage.getItem(TOKEN_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function setStoredToken(token: string | undefined): void {
+  try {
+    if (token) {
+      window.sessionStorage.setItem(TOKEN_STORAGE_KEY, token);
+    }
+  } catch {
+    // Ignore storage unavailability
+  }
+}
+
+function clearStoredToken(): void {
+  try {
+    window.sessionStorage.removeItem(TOKEN_STORAGE_KEY);
+  } catch {
+    // Ignore
+  }
+}
+
+interface AuthResponse {
+  session: AuthSession;
+  sessionToken?: string;
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const token = getStoredToken();
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    ...((init?.headers as Record<string, string> | undefined) ?? {}),
+  };
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+
   const response = await fetch(`/api${path}`, {
     credentials: 'include',
-    headers: {
-      'Content-Type': 'application/json',
-      ...(init?.headers ?? {}),
-    },
     ...init,
+    headers,
   });
 
   const text = await response.text();
@@ -27,6 +66,9 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   }
 
   if (!response.ok) {
+    if (response.status === 401) {
+      clearStoredToken();
+    }
     const errMessage =
       parsed &&
       typeof parsed === 'object' &&
@@ -45,49 +87,24 @@ export const apiClient = {
     return request<BootstrapResponse>('/bootstrap');
   },
 
-  signInVisitor(name: string, email: string): Promise<{ session: AuthSession }> {
-    return request<{ session: AuthSession }>('/auth/visitor', {
-      method: 'POST',
-      body: JSON.stringify({ name, email }),
-    });
-  },
-
-  signInWithGoogle(params: {
+  async signInWithGoogle(params: {
     credential?: string;
     accessToken?: string;
     mode: 'visitor' | 'admin';
     inviteCode?: string;
     role?: StaffRole;
     gateAssignment?: string;
-  }): Promise<{ session: AuthSession }> {
-    return request<{ session: AuthSession }>('/auth/google', {
+  }): Promise<AuthResponse> {
+    const res = await request<AuthResponse>('/auth/google', {
       method: 'POST',
       body: JSON.stringify(params),
     });
+    setStoredToken(res.sessionToken);
+    return res;
   },
 
-  registerAdmin(params: {
-    name: string;
-    email: string;
-    password: string;
-    role: StaffRole;
-    gateAssignment: string;
-    inviteCode?: string;
-  }): Promise<{ session: AuthSession }> {
-    return request<{ session: AuthSession }>('/auth/admin/register', {
-      method: 'POST',
-      body: JSON.stringify(params),
-    });
-  },
-
-  loginAdmin(email: string, password: string): Promise<{ session: AuthSession }> {
-    return request<{ session: AuthSession }>('/auth/admin/login', {
-      method: 'POST',
-      body: JSON.stringify({ email, password }),
-    });
-  },
-
-  logout(): Promise<{ ok: boolean }> {
+  async logout(): Promise<{ ok: boolean }> {
+    clearStoredToken();
     return request<{ ok: boolean }>('/auth/logout', { method: 'POST' });
   },
 
@@ -186,15 +203,17 @@ export const apiClient = {
     });
   },
 
-  updateSessionMeta(
+  async updateSessionMeta(
     name: string,
     role: StaffRole,
     gateAssignment: string
-  ): Promise<{ session: AuthSession }> {
-    return request<{ session: AuthSession }>('/session', {
+  ): Promise<AuthResponse> {
+    const res = await request<AuthResponse>('/session', {
       method: 'POST',
       body: JSON.stringify({ name, role, gateAssignment }),
     });
+    setStoredToken(res.sessionToken);
+    return res;
   },
 
   clearAllData(): Promise<{ ok: boolean }> {
