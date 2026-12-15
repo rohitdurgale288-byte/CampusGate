@@ -1,6 +1,6 @@
 {
   "name": "Campus Visitor Management System",
-  "description": "Institutional visitor registration, gate check-in, host approval, and PDF pass issuance portal.",
+  "description": "Institutional campus visitor registration, host approval, security screening, and QR-verified PDF badge issuance.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

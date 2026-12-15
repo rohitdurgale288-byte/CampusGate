@@ -47,6 +47,7 @@ export interface VisitorRecord {
   hostDepartment: string;
   hostEmail: string;
   buildingId: string;
+  buildingNameFallback?: string;
   roomOrArea: string;
   gateName: string;
   scheduledDate: string; // YYYY-MM-DD
@@ -59,6 +60,7 @@ export interface VisitorRecord {
   vehiclePlate: string;
   notes: string;
   approvalNotes: string;
+  submittedByEmail?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -83,6 +85,28 @@ export interface AuditEvent {
   detail: string;
 }
 
+export interface AdminAccount {
+  id: string;
+  name: string;
+  email: string;
+  role: StaffRole;
+  gateAssignment: string;
+  passwordHash: string;
+  passwordSalt: string;
+  allowGoogleSignIn: boolean;
+  createdAt: string;
+}
+
+export interface AuthSession {
+  type: 'admin' | 'visitor';
+  name: string;
+  email: string;
+  authProvider: 'google' | 'credentials' | 'visitor_form';
+  role?: StaffRole;
+  gateAssignment?: string;
+  adminId?: string;
+}
+
 export interface StaffOperator {
   name: string;
   email: string;
@@ -96,5 +120,7 @@ export interface CampusStoreState {
   buildings: CampusBuilding[];
   watchlist: WatchlistEntry[];
   auditLog: AuditEvent[];
-  operator: StaffOperator;
+  admins: AdminAccount[];
+  adminInviteCode: string;
+  session: AuthSession | null;
 }

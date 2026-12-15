@@ -1,11 +1,10 @@
 import {
   CampusStoreState,
-  StaffOperator,
   VisitorRecord,
 } from '../types/visitor';
 
-const LEGACY_STORAGE_KEY = 'cvms_institutional_store_v1';
-const STORAGE_KEY = 'cvms_institutional_store_v2';
+const LEGACY_STORAGE_KEYS = ['cvms_institutional_store_v1', 'cvms_institutional_store_v2'];
+const STORAGE_KEY = 'cvms_institutional_store_v3';
 
 export function getTodayDateString(): string {
   const now = new Date();
@@ -15,27 +14,21 @@ export function getTodayDateString(): string {
   return `${year}-${month}-${day}`;
 }
 
-export const DEFAULT_OPERATOR: StaffOperator = {
-  name: 'Reception Operator',
-  email: '',
-  role: 'Security Desk',
-  gateAssignment: 'Main Entrance',
-  authSource: 'session',
-};
-
 export function createEmptyState(): CampusStoreState {
   return {
     visitors: [],
     buildings: [],
     watchlist: [],
     auditLog: [],
-    operator: DEFAULT_OPERATOR,
+    admins: [],
+    adminInviteCode: '',
+    session: null,
   };
 }
 
 export function loadCampusStore(): CampusStoreState {
   try {
-    localStorage.removeItem(LEGACY_STORAGE_KEY);
+    LEGACY_STORAGE_KEYS.forEach((k) => localStorage.removeItem(k));
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) {
       const empty = createEmptyState();
@@ -53,7 +46,9 @@ export function loadCampusStore(): CampusStoreState {
       buildings: parsed.buildings,
       watchlist: Array.isArray(parsed.watchlist) ? parsed.watchlist : [],
       auditLog: Array.isArray(parsed.auditLog) ? parsed.auditLog : [],
-      operator: parsed.operator ?? DEFAULT_OPERATOR,
+      admins: Array.isArray(parsed.admins) ? parsed.admins : [],
+      adminInviteCode: typeof parsed.adminInviteCode === 'string' ? parsed.adminInviteCode : '',
+      session: parsed.session ?? null,
     };
   } catch {
     return createEmptyState();

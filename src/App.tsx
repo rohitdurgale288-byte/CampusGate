@@ -4,11 +4,13 @@ import {
   ClipboardCheck,
   ClipboardList,
   LayoutDashboard,
+  LogOut,
   Menu,
   ShieldCheck,
   UserPlus,
   X,
 } from 'lucide-react';
+import { AuthPortalView } from './components/AuthPortalView';
 import { PassModal } from './components/PassModal';
 import { OverviewView } from './components/OverviewView';
 import { VisitorLogView } from './components/VisitorLogView';
@@ -16,6 +18,7 @@ import { RegisterVisitorView } from './components/RegisterVisitorView';
 import { ApprovalsView } from './components/ApprovalsView';
 import { FacilitiesPolicyView } from './components/FacilitiesPolicyView';
 import { VisitorDrawer } from './components/VisitorDrawer';
+import { VisitorSelfServicePortal } from './components/VisitorSelfServicePortal';
 import {
   clearCampusStore,
   generateNextPassCode,
@@ -23,13 +26,16 @@ import {
   saveCampusStore,
 } from './data/seedData';
 import {
+  AdminAccount,
   AuditEvent,
+  AuthSession,
   CampusBuilding,
   CampusStoreState,
-  StaffOperator,
+  StaffRole,
   VisitorRecord,
   WatchlistEntry,
 } from './types/visitor';
+import { generateAdminInviteCode } from './utils/authCrypto';
 
 type NavTab = 'overview' | 'visitors' | 'register' | 'approvals' | 'facilities';
 
@@ -102,11 +108,14 @@ export default function App() {
     [store.watchlist]
   );
 
+  const actorName = store.session?.name || 'System';
+
   const appendAudit = (
     currentLog: AuditEvent[],
     visitor: VisitorRecord,
     action: AuditEvent['action'],
-    detail: string
+    detail: string,
+    overrideActor?: string
   ): AuditEvent[] => [
     {
       id: `aud-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
@@ -114,12 +123,35 @@ export default function App() {
       visitorName: visitor.fullName,
       passCode: visitor.passCode,
       action,
-      actorName: store.operator.name,
+      actorName: overrideActor ?? actorName,
       timestamp: new Date().toISOString(),
       detail,
     },
     ...currentLog,
   ];
+
+  const handleLoginSuccess = useCallback((session: AuthSession) => {
+    setStore((prev) => ({ ...prev, session }));
+    setActiveTab('overview');
+    setToastMessage(`Signed in as ${session.name}`);
+  }, []);
+
+  const handleRegisterAdmin = useCallback(
+    (admin: AdminAccount, generatedInviteCode?: string) => {
+      setStore((prev) => ({
+        ...prev,
+        admins: [...prev.admins, admin],
+        adminInviteCode: generatedInviteCode || prev.adminInviteCode,
+      }));
+    },
+    []
+  );
+
+  const handleSignOut = () => {
+    setStore((prev) => ({ ...prev, session: null }));
+    setSelectedVisitorId(null);
+    setPassVisitorId(null);
+  };
 
   const handleCheckIn = (visitorId: string) => {
     const now = new Date().toISOString();
@@ -265,10 +297,11 @@ export default function App() {
           resolvedBuildingId = existing.id;
         } else {
           const newBldgId = `bldg-${Date.now()}`;
-          const codePrefix = customBuildingName
-            .replace(/[^A-Za-z]/g, '')
-            .slice(0, 2)
-            .toUpperCase() || 'CB';
+          const codePrefix =
+            customBuildingName
+              .replace(/[^A-Za-z]/g, '')
+              .slice(0, 2)
+              .toUpperCase() || 'CB';
           const newBuilding: CampusBuilding = {
             id: newBldgId,
             code: `${codePrefix}-${String(prev.buildings.length + 1).padStart(2, '0')}`,
@@ -283,6 +316,7 @@ export default function App() {
       }
 
       const passCode = generateNextPassCode(prev.visitors);
+      const operatorLabel = prev.session?.name || 'System';
       const record: VisitorRecord = {
         ...payload,
         buildingId: resolvedBuildingId,
@@ -293,7 +327,7 @@ export default function App() {
         checkOutAt: null,
         approvalNotes:
           mode === 'pre_register'
-            ? `Pre-registered by ${prev.operator.name}`
+            ? `Pre-registered by ${operatorLabel}`
             : mode === 'check_in_now'
               ? `Verified at ${payload.gateName}`
               : '',
@@ -313,13 +347,18 @@ export default function App() {
             ? `Walk-in registered and pass issued at ${record.gateName}.`
             : mode === 'pre_register'
               ? `Pre-registered for ${record.scheduledDate} at ${record.scheduledStartTime}.`
-              : 'Submitted for host & security approval.'
+              : 'Submitted for host & security approval.',
+          operatorLabel
         ),
       };
     });
 
     if (createdRecord) {
       const rec = createdRecord as VisitorRecord;
+      if (store.session?.type === 'visitor') {
+        setToastMessage(`Visit request submitted · Reference ${rec.passCode}`);
+        return;
+      }
       if (mode === 'check_in_now') {
         setPassVisitorId(rec.id);
         setActiveTab('overview');
@@ -381,9 +420,63 @@ export default function App() {
     setToastMessage('Removed entry from watchlist');
   };
 
-  const handleUpdateOperator = useCallback((op: StaffOperator) => {
-    setStore((prev) => ({ ...prev, operator: op }));
-  }, []);
+  const handleAuthorizeGoogleAdmin = (
+    name: string,
+    email: string,
+    role: StaffRole,
+    gate: string
+  ) => {
+    const newAdm: AdminAccount = {
+      id: `adm-${Date.now()}`,
+      name,
+      email,
+      role,
+      gateAssignment: gate,
+      passwordHash: '',
+      passwordSalt: '',
+      allowGoogleSignIn: true,
+      createdAt: new Date().toISOString(),
+    };
+    setStore((prev) => ({
+      ...prev,
+      admins: [...prev.admins, newAdm],
+    }));
+    setToastMessage(`Authorized Google admin access for ${email}`);
+  };
+
+  const handleToggleAdminGoogle = (adminId: string) => {
+    setStore((prev) => ({
+      ...prev,
+      admins: prev.admins.map((a) =>
+        a.id === adminId ? { ...a, allowGoogleSignIn: !a.allowGoogleSignIn } : a
+      ),
+    }));
+  };
+
+  const handleRotateInviteCode = () => {
+    const nextCode = generateAdminInviteCode();
+    setStore((prev) => ({ ...prev, adminInviteCode: nextCode }));
+    setToastMessage('Generated new Admin Invite Code');
+  };
+
+  const handleUpdateSessionMeta = (
+    name: string,
+    role: StaffRole,
+    gateAssignment: string
+  ) => {
+    setStore((prev) => {
+      if (!prev.session) return prev;
+      return {
+        ...prev,
+        session: {
+          ...prev.session,
+          name,
+          role,
+          gateAssignment,
+        },
+      };
+    });
+  };
 
   const handleClearAllData = () => {
     const fresh = clearCampusStore();
@@ -393,6 +486,62 @@ export default function App() {
     setToastMessage('All stored campus records cleared');
   };
 
+  // Unauthenticated -> Auth Portal (Google Auth for visitors, Admin Registration/Sign-In for admins)
+  if (!store.session) {
+    return (
+      <>
+        <AuthPortalView
+          admins={store.admins}
+          adminInviteCode={store.adminInviteCode}
+          onLoginSuccess={handleLoginSuccess}
+          onRegisterAdmin={handleRegisterAdmin}
+        />
+        {toastMessage && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="fixed bottom-5 right-5 z-50 px-4 py-2.5 bg-[#111827] text-white text-xs font-medium rounded-md border border-slate-700 shadow-sm"
+          >
+            {toastMessage}
+          </div>
+        )}
+      </>
+    );
+  }
+
+  // Normal Visitor -> Scoped Visitor Self-Service Portal
+  if (store.session.type === 'visitor') {
+    return (
+      <>
+        <VisitorSelfServicePortal
+          session={store.session}
+          visitors={store.visitors}
+          buildings={store.buildings}
+          onSubmitVisitRequest={(payload, customBldg) =>
+            handleCreateVisitor(payload, 'request_approval', customBldg)
+          }
+          onOpenPass={(v) => setPassVisitorId(v.id)}
+          onSignOut={handleSignOut}
+        />
+        <PassModal
+          visitor={passVisitor}
+          building={passVisitor ? buildingMap.get(passVisitor.buildingId) : undefined}
+          onClose={() => setPassVisitorId(null)}
+        />
+        {toastMessage && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="no-print fixed bottom-5 right-5 z-50 px-4 py-2.5 bg-[#111827] text-white text-xs font-medium rounded-md border border-slate-700 shadow-sm"
+          >
+            {toastMessage}
+          </div>
+        )}
+      </>
+    );
+  }
+
+  // Admin Session -> Full Campus Reception & Security Operations Console
   const sidebarContent = (
     <div className="flex flex-col h-full bg-white border-r border-[#E2E6EC]">
       {/* Brand Lockup */}
@@ -442,11 +591,21 @@ export default function App() {
       </nav>
 
       {/* Operator Footer */}
-      <div className="p-4 border-t border-[#E2E6EC] text-xs space-y-1">
-        <div className="font-medium text-[#111827] truncate">{store.operator.name}</div>
-        <div className="text-[#6B7280] truncate">
-          {store.operator.role} · {store.operator.gateAssignment}
+      <div className="p-4 border-t border-[#E2E6EC] text-xs space-y-2.5">
+        <div className="space-y-0.5">
+          <div className="font-medium text-[#111827] truncate">{store.session.name}</div>
+          <div className="text-[#6B7280] truncate">
+            {store.session.role} · {store.session.gateAssignment}
+          </div>
         </div>
+        <button
+          type="button"
+          onClick={handleSignOut}
+          className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#374151] bg-white border border-[#D1D5DB] rounded-md hover:bg-[#F9FAFB] transition-colors"
+        >
+          <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+          <span>Sign Out</span>
+        </button>
       </div>
     </div>
   );
@@ -495,7 +654,7 @@ export default function App() {
             </button>
             <div className="flex items-center gap-2 text-sm min-w-0">
               <span className="text-[#6B7280] hidden sm:inline whitespace-nowrap">
-                Campus Reception
+                Admin Console
               </span>
               <span className="text-[#9CA3AF] hidden sm:inline" aria-hidden="true">
                 /
@@ -571,12 +730,17 @@ export default function App() {
             <FacilitiesPolicyView
               buildings={store.buildings}
               watchlist={store.watchlist}
-              operator={store.operator}
+              admins={store.admins}
+              adminInviteCode={store.adminInviteCode}
+              session={store.session}
               onAddBuilding={handleAddBuilding}
               onToggleBuilding={handleToggleBuilding}
               onAddWatchlist={handleAddWatchlist}
               onRemoveWatchlist={handleRemoveWatchlist}
-              onUpdateOperator={handleUpdateOperator}
+              onAuthorizeGoogleAdmin={handleAuthorizeGoogleAdmin}
+              onToggleAdminGoogle={handleToggleAdminGoogle}
+              onRotateInviteCode={handleRotateInviteCode}
+              onUpdateSessionMeta={handleUpdateSessionMeta}
               onClearAllData={handleClearAllData}
             />
           )}
