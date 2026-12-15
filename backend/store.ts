@@ -1,11 +1,30 @@
 import crypto from 'crypto';
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import type { AuthSession, PersistedCampusData, PublicAdminSummary, AdminAccount } from './types.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const DATA_DIR = path.resolve(__dirname, 'data');
+const LOCAL_DATA_DIR = path.resolve(__dirname, 'data');
+const TMP_DATA_DIR = path.join(os.tmpdir(), 'campus-visitor-data');
+
+function resolveDataDir(): string {
+  if (process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME) {
+    return TMP_DATA_DIR;
+  }
+  try {
+    if (!fs.existsSync(LOCAL_DATA_DIR)) {
+      fs.mkdirSync(LOCAL_DATA_DIR, { recursive: true });
+    }
+    fs.accessSync(LOCAL_DATA_DIR, fs.constants.W_OK);
+    return LOCAL_DATA_DIR;
+  } catch {
+    return TMP_DATA_DIR;
+  }
+}
+
+const DATA_DIR = resolveDataDir();
 const STORE_PATH = path.join(DATA_DIR, 'campus-store.json');
 const SECRET_PATH = path.join(DATA_DIR, '.session-secret');
 

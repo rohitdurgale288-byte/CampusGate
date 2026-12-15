@@ -3,10 +3,15 @@ import { AnimatePresence, motion } from 'motion/react';
 import { Loader2, ShieldCheck, UserCheck } from 'lucide-react';
 import { apiClient } from '../api/client';
 import type { AuthSession, StaffRole } from '../types/visitor';
-import { isGoogleSignInConfigured, mountGoogleSignInButton } from '../utils/googleAuth';
+import {
+  mountGoogleSignInButton,
+  openGoogleSignInPopup,
+  resolveGoogleClientId,
+} from '../utils/googleAuth';
 
 interface AuthPortalViewProps {
   hasAdmins: boolean;
+  googleClientId?: string;
   onAuthComplete: (session: AuthSession) => Promise<void>;
 }
 
@@ -19,10 +24,15 @@ const STAFF_ROLES: StaffRole[] = [
   'System Administrator',
 ];
 
-export function AuthPortalView({ hasAdmins, onAuthComplete }: AuthPortalViewProps) {
+export function AuthPortalView({
+  hasAdmins,
+  googleClientId,
+  onAuthComplete,
+}: AuthPortalViewProps) {
   const [mode, setMode] = useState<AuthMode>('visitor');
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [gsiReady, setGsiReady] = useState(false);
 
   // Visitor registration fields
   const [visitorName, setVisitorName] = useState('');
@@ -43,7 +53,8 @@ export function AuthPortalView({ hasAdmins, onAuthComplete }: AuthPortalViewProp
   const [regInviteCode, setRegInviteCode] = useState('');
 
   const googleBtnRef = useRef<HTMLDivElement | null>(null);
-  const googleConfigured = isGoogleSignInConfigured();
+  const resolvedClientId = resolveGoogleClientId(googleClientId);
+  const googleConfigured = resolvedClientId.length > 0;
 
   const regRoleRef = useRef(regRole);
   const regGateRef = useRef(regGate);
@@ -57,7 +68,10 @@ export function AuthPortalView({ hasAdmins, onAuthComplete }: AuthPortalViewProp
   }, [mode]);
 
   useEffect(() => {
-    if (!googleConfigured || !googleBtnRef.current) return;
+    if (!googleConfigured || !googleBtnRef.current) {
+      setGsiReady(false);
+      return;
+    }
     let active = true;
 
     const btnText =
@@ -69,6 +83,7 @@ export function AuthPortalView({ hasAdmins, onAuthComplete }: AuthPortalViewProp
 
     void mountGoogleSignInButton(
       googleBtnRef.current,
+      resolvedClientId,
       async (credential) => {
         if (!active) return;
         setError(null);
@@ -89,16 +104,38 @@ export function AuthPortalView({ hasAdmins, onAuthComplete }: AuthPortalViewProp
         }
       },
       btnText
-    ).catch((err) => {
-      if (active) {
-        setError(err instanceof Error ? err.message : 'Unable to initialize Google Sign-In.');
-      }
-    });
+    )
+      .then((mounted) => {
+        if (active) setGsiReady(mounted);
+      })
+      .catch(() => {
+        if (active) setGsiReady(false);
+      });
 
     return () => {
       active = false;
     };
-  }, [googleConfigured, mode, onAuthComplete]);
+  }, [googleConfigured, resolvedClientId, mode, onAuthComplete]);
+
+  const handleGooglePopupSignIn = async () => {
+    setError(null);
+    setSubmitting(true);
+    try {
+      const accessToken = await openGoogleSignInPopup(resolvedClientId);
+      const { session } = await apiClient.signInWithGoogle({
+        accessToken,
+        mode: mode === 'visitor' ? 'visitor' : 'admin',
+        inviteCode: mode === 'admin_register' ? regInviteCode.trim() : undefined,
+        role: mode === 'admin_register' ? regRole : undefined,
+        gateAssignment: mode === 'admin_register' ? regGate : undefined,
+      });
+      await onAuthComplete(session);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Google sign-in failed.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   const handleVisitorSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -155,6 +192,8 @@ export function AuthPortalView({ hasAdmins, onAuthComplete }: AuthPortalViewProp
       setSubmitting(false);
     }
   };
+
+  const currentOrigin = typeof window !== 'undefined' ? window.location.origin : '';
 
   return (
     <div className="min-h-screen bg-[#F6F7F9] flex flex-col">
@@ -294,26 +333,89 @@ export function AuthPortalView({ hasAdmins, onAuthComplete }: AuthPortalViewProp
                 </div>
               )}
 
-              {/* Google Identity Services Direct Sign-In Slot */}
+              {/* Invite code shown above Google button when registering additional admins */}
+              {mode === 'admin_register' && hasAdmins && (
+                <div className="mb-4">
+                  <label htmlFor="adm-invite" className="block text-xs font-medium text-[#374151] mb-1">
+                    Admin Invite Code
+                  </label>
+                  <input
+                    id="adm-invite"
+                    type="text"
+                    required
+                    value={regInviteCode}
+                    onChange={(e) => setRegInviteCode(e.target.value)}
+                    placeholder="ADM-XXXXXX"
+                    className="w-full px-3 py-2 text-sm font-mono uppercase border border-[#D1D5DB] rounded-md"
+                  />
+                </div>
+              )}
+
+              {/* Google Identity Services + OAuth2 Popup Sign-In Slot */}
               <div className="mb-5">
                 {googleConfigured ? (
                   <div className="space-y-2">
-                    <div ref={googleBtnRef} className="min-h-[42px] flex items-center" />
-                    <p className="text-[11px] text-[#6B7280]">
-                      {mode === 'visitor'
-                        ? 'Instant registration and sign-in with your Google account.'
-                        : mode === 'admin_register'
-                        ? hasAdmins
-                          ? 'Enter the Admin Invite Code below before continuing with Google.'
-                          : 'First System Administrator account can be registered directly with Google.'
-                        : 'Authorized campus administrators can sign in directly with Google.'}
-                    </p>
+                    <div className="relative min-h-[42px]">
+                      <div
+                        ref={googleBtnRef}
+                        className={
+                          gsiReady
+                            ? 'w-full min-h-[42px]'
+                            : 'w-full h-0 overflow-hidden opacity-0 pointer-events-none'
+                        }
+                      />
+                      {!gsiReady && (
+                        <button
+                          type="button"
+                          disabled={submitting}
+                          onClick={() => void handleGooglePopupSignIn()}
+                          className="w-full inline-flex items-center justify-center gap-2.5 px-4 py-2.5 text-xs font-medium text-[#111827] bg-white border border-[#D1D5DB] rounded-md hover:bg-[#F9FAFB] disabled:opacity-60 transition-colors"
+                        >
+                          {submitting ? (
+                            <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                          ) : (
+                            <GoogleGlyph />
+                          )}
+                          <span>
+                            {mode === 'admin_register'
+                              ? 'Register with Google'
+                              : 'Continue with Google'}
+                          </span>
+                        </button>
+                      )}
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#6B7280]">
+                      <span>
+                        {mode === 'visitor'
+                          ? 'Instant registration and sign-in with your Google account.'
+                          : mode === 'admin_register'
+                          ? hasAdmins
+                            ? 'Enter the Admin Invite Code above before continuing with Google.'
+                            : 'First System Administrator account can be registered directly with Google.'
+                          : 'Authorized campus administrators can sign in directly with Google.'}
+                      </span>
+                      {gsiReady && (
+                        <button
+                          type="button"
+                          disabled={submitting}
+                          onClick={() => void handleGooglePopupSignIn()}
+                          className="text-[#13294B] hover:underline whitespace-nowrap"
+                        >
+                          Use popup sign-in
+                        </button>
+                      )}
+                    </div>
                   </div>
                 ) : (
-                  <div className="p-3 rounded-md border border-[#E2E6EC] bg-[#F9FAFB] text-xs text-[#4B5563]">
-                    Direct Google Sign-In activates automatically when{' '}
-                    <code className="font-mono text-[#111827]">VITE_GOOGLE_CLIENT_ID</code> is
-                    configured in environment variables.
+                  <div className="p-3.5 rounded-md border border-[#E2E6EC] bg-[#F9FAFB] text-xs text-[#4B5563] space-y-1">
+                    <div className="font-medium text-[#111827]">Google Sign-In not yet active</div>
+                    <p>
+                      Set <code className="font-mono text-[#111827]">VITE_GOOGLE_CLIENT_ID</code>{' '}
+                      or <code className="font-mono text-[#111827]">GOOGLE_CLIENT_ID</code> in your
+                      environment variables and add{' '}
+                      <code className="font-mono text-[#111827] break-all">{currentOrigin}</code> to
+                      Authorized JavaScript origins in Google Cloud Console.
+                    </p>
                   </div>
                 )}
               </div>
@@ -442,23 +544,6 @@ export function AuthPortalView({ hasAdmins, onAuthComplete }: AuthPortalViewProp
                     className="space-y-3.5"
                     noValidate
                   >
-                    {hasAdmins && (
-                      <div>
-                        <label htmlFor="adm-invite" className="block text-xs font-medium text-[#374151] mb-1">
-                          Admin Invite Code
-                        </label>
-                        <input
-                          id="adm-invite"
-                          type="text"
-                          required
-                          value={regInviteCode}
-                          onChange={(e) => setRegInviteCode(e.target.value)}
-                          placeholder="ADM-XXXXXX"
-                          className="w-full px-3 py-2 text-sm font-mono uppercase border border-[#D1D5DB] rounded-md"
-                        />
-                      </div>
-                    )}
-
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                       <div>
                         <label htmlFor="adm-reg-name" className="block text-xs font-medium text-[#374151] mb-1">
@@ -562,5 +647,28 @@ export function AuthPortalView({ hasAdmins, onAuthComplete }: AuthPortalViewProp
         </div>
       </main>
     </div>
+  );
+}
+
+function GoogleGlyph() {
+  return (
+    <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        fill="#4285F4"
+        d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
+      />
+    </svg>
   );
 }

@@ -104,10 +104,27 @@ const VALID_TIERS: BuildingAccessTier[] = [
 
 interface GoogleTokenInfoResponse {
   aud?: string;
+  azp?: string;
   email?: string;
-  email_verified?: string;
+  email_verified?: string | boolean;
   name?: string;
   sub?: string;
+}
+
+interface GoogleUserInfoResponse {
+  email?: string;
+  email_verified?: boolean;
+  name?: string;
+  sub?: string;
+}
+
+function getConfiguredGoogleClientId(): string {
+  return (
+    process.env.VITE_GOOGLE_CLIENT_ID ||
+    process.env.GOOGLE_CLIENT_ID ||
+    process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ||
+    ''
+  ).trim();
 }
 
 async function verifyGoogleCredential(credential: string): Promise<{
@@ -121,17 +138,54 @@ async function verifyGoogleCredential(credential: string): Promise<{
   }
   const info = (await resp.json()) as GoogleTokenInfoResponse;
 
-  const expectedClientId = process.env.VITE_GOOGLE_CLIENT_ID?.trim();
+  const expectedClientId = getConfiguredGoogleClientId();
   if (expectedClientId && info.aud !== expectedClientId) {
     throw new Error('Google credential audience mismatch.');
   }
-  if (!info.email || info.email_verified !== 'true') {
+  const isVerified = info.email_verified === 'true' || info.email_verified === true;
+  if (!info.email || !isVerified) {
     throw new Error('Google account email must be verified.');
   }
 
   return {
     email: info.email.toLowerCase(),
     name: (info.name && info.name.trim()) || info.email.split('@')[0],
+  };
+}
+
+async function verifyGoogleAccessToken(accessToken: string): Promise<{
+  email: string;
+  name: string;
+}> {
+  const expectedClientId = getConfiguredGoogleClientId();
+  if (expectedClientId) {
+    const tokenResp = await fetch(
+      `https://www.googleapis.com/oauth2/v3/tokeninfo?access_token=${encodeURIComponent(accessToken)}`
+    );
+    if (!tokenResp.ok) {
+      throw new Error('Invalid or expired Google access token.');
+    }
+    const tokenInfo = (await tokenResp.json()) as GoogleTokenInfoResponse;
+    const tokenAudience = tokenInfo.aud || tokenInfo.azp;
+    if (tokenAudience && tokenAudience !== expectedClientId) {
+      throw new Error('Google OAuth client mismatch.');
+    }
+  }
+
+  const profileResp = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+  if (!profileResp.ok) {
+    throw new Error('Unable to retrieve verified Google profile.');
+  }
+  const profile = (await profileResp.json()) as GoogleUserInfoResponse;
+  if (!profile.email || profile.email_verified === false) {
+    throw new Error('Google account email must be verified.');
+  }
+
+  return {
+    email: profile.email.toLowerCase(),
+    name: (profile.name && profile.name.trim()) || profile.email.split('@')[0],
   };
 }
 
@@ -175,11 +229,13 @@ export function createBackendApp(): express.Router {
   router.get('/bootstrap', (req: AuthenticatedRequest, res: Response) => {
     const store = loadStore();
     const session = req.session ?? null;
+    const googleClientId = getConfiguredGoogleClientId();
 
     if (!session) {
       res.json({
         session: null,
         hasAdmins: store.admins.length > 0,
+        googleClientId,
         visitors: [],
         buildings: [],
         watchlist: [],
@@ -200,6 +256,7 @@ export function createBackendApp(): express.Router {
       res.json({
         session,
         hasAdmins: store.admins.length > 0,
+        googleClientId,
         visitors: scopedVisitors,
         buildings: store.buildings.filter((b) => b.active),
         watchlist: [],
@@ -213,6 +270,7 @@ export function createBackendApp(): express.Router {
     res.json({
       session,
       hasAdmins: store.admins.length > 0,
+      googleClientId,
       visitors: store.visitors,
       buildings: store.buildings,
       watchlist: store.watchlist,
@@ -253,6 +311,7 @@ export function createBackendApp(): express.Router {
   router.post('/auth/google', async (req: Request, res: Response) => {
     try {
       const credential = String(req.body?.credential ?? '').trim();
+      const accessToken = String(req.body?.accessToken ?? '').trim();
       const mode = req.body?.mode === 'admin' ? 'admin' : 'visitor';
       const inviteCode = String(req.body?.inviteCode ?? '').trim().toUpperCase();
       const requestedRole = VALID_ROLES.includes(req.body?.role)
@@ -261,12 +320,14 @@ export function createBackendApp(): express.Router {
       const requestedGate =
         String(req.body?.gateAssignment ?? '').trim() || 'Main Campus Gate';
 
-      if (!credential) {
-        res.status(400).json({ error: 'Missing Google credential token.' });
+      if (!credential && !accessToken) {
+        res.status(400).json({ error: 'Missing Google credential or access token.' });
         return;
       }
 
-      const googleUser = await verifyGoogleCredential(credential);
+      const googleUser = credential
+        ? await verifyGoogleCredential(credential)
+        : await verifyGoogleAccessToken(accessToken);
       const store = loadStore();
 
       if (mode === 'visitor') {

@@ -121,6 +121,7 @@ export interface AuthSession {
 export interface BootstrapResponse {
   session: AuthSession | null;
   hasAdmins: boolean;
+  googleClientId?: string;
   visitors: VisitorRecord[];
   buildings: CampusBuilding[];
   watchlist: WatchlistEntry[];

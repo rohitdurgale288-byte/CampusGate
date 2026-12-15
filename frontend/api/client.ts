@@ -53,7 +53,8 @@ export const apiClient = {
   },
 
   signInWithGoogle(params: {
-    credential: string;
+    credential?: string;
+    accessToken?: string;
     mode: 'visitor' | 'admin';
     inviteCode?: string;
     role?: StaffRole;

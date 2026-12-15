@@ -287,6 +287,7 @@ export default function App() {
         <>
           <AuthPortalView
             hasAdmins={Boolean(data?.hasAdmins)}
+            googleClientId={data?.googleClientId ?? ''}
             onAuthComplete={handleAuthComplete}
           />
           <ToastBanner message={toastMessage} />
