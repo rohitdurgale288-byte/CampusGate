@@ -8,13 +8,24 @@ const { admins, appSettings, auditLog, buildings, users, visitors, watchlist } =
 
 export function createPool() {
   if (!global._postgresPool) {
+    const sqlHost = process.env['SQL_HOST']?.trim();
+    const sqlPort = process.env['SQL_PORT']?.trim();
+    const sqlUser = process.env['SQL_USER']?.trim();
+    const sqlPassword = process.env['SQL_PASSWORD'];
+    const sqlDbName = process.env['SQL_DB_NAME']?.trim();
+    const isUnixSocket = Boolean(sqlHost && sqlHost.startsWith('/'));
+    const useSsl =
+      !isUnixSocket &&
+      (process.env['SQL_SSL']?.trim().toLowerCase() === 'true' ||
+        Boolean(sqlHost && sqlHost.includes('supabase')));
+
     global._postgresPool = new Pool({
-      host: process.env['SQL_HOST'],
-      port: process.env['SQL_PORT'] ? Number(process.env['SQL_PORT']) : undefined,
-      user: process.env['SQL_USER'],
-      password: process.env['SQL_PASSWORD'],
-      database: process.env['SQL_DB_NAME'],
-      ssl: process.env['SQL_SSL'] === 'true' ? { rejectUnauthorized: false } : undefined,
+      host: sqlHost,
+      port: sqlPort ? Number(sqlPort) : undefined,
+      user: sqlUser,
+      password: sqlPassword,
+      database: sqlDbName,
+      ssl: useSsl ? { rejectUnauthorized: false } : undefined,
       max: 10,
       connectionTimeoutMillis: 15000,
     });
