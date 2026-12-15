@@ -1,6 +1,7 @@
 {
-  "name": "Campus Visitor Management System",
-  "description": "Institutional campus visitor registration, host approval, security screening, and QR-verified PDF badge issuance.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "name": "CampusGate — Campus Visitor Management System",
+  "description": "Institutional campus visitor registration, host approval, live QR pass verification, and PDF badge issuance.",
+  "requestFramePermissions": [
+    "camera"
+  ]
 }

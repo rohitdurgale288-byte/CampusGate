@@ -1,0 +1,405 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Html5Qrcode } from 'html5-qrcode';
+import {
+  Camera,
+  CameraOff,
+  Check,
+  FileBadge2,
+  ImageUp,
+  Loader2,
+  LogIn,
+  LogOut,
+  QrCode,
+  Search,
+} from 'lucide-react';
+import { apiClient } from '../api/client.js';
+import { formatDateShort, formatDateTimeShort } from '../utils/dateHelpers.js';
+import { StatusIndicator } from './StatusIndicator.jsx';
+
+const READER_ELEMENT_ID = 'campusgate-qr-reader';
+
+export function QrScannerView({
+  onCheckIn,
+  onCheckOut,
+  onApprove,
+  onOpenPass,
+  onSelectVisitor,
+}) {
+  const scannerRef = useRef(null);
+  const fileInputRef = useRef(null);
+
+  const [cameraActive, setCameraActive] = useState(false);
+  const [cameraBusy, setCameraBusy] = useState(false);
+  const [manualInput, setManualInput] = useState('');
+  const [lookingUp, setLookingUp] = useState(false);
+  const [lookupError, setLookupError] = useState(null);
+  const [scannedResult, setScannedResult] = useState(null);
+
+  const stopCamera = useCallback(async () => {
+    const instance = scannerRef.current;
+    if (!instance) {
+      setCameraActive(false);
+      return;
+    }
+    try {
+      if (instance.isScanning) {
+        await instance.stop();
+      }
+      instance.clear();
+    } catch {
+      // Ignore cleanup errors if stream already closed
+    } finally {
+      scannerRef.current = null;
+      setCameraActive(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      void stopCamera();
+    };
+  }, [stopCamera]);
+
+  const verifyCode = useCallback(
+    async (rawText) => {
+      const trimmed = String(rawText || '').trim();
+      if (!trimmed) return;
+      setLookupError(null);
+      setLookingUp(true);
+      try {
+        const res = await apiClient.lookupPassByCode(trimmed);
+        setScannedResult(res);
+        setManualInput(res.visitor.passCode);
+      } catch (err) {
+        setScannedResult(null);
+        setLookupError(
+          err instanceof Error ? err.message : 'Unable to verify pass credential.'
+        );
+      } finally {
+        setLookingUp(false);
+      }
+    },
+    []
+  );
+
+  const startCamera = async () => {
+    setLookupError(null);
+    setCameraBusy(true);
+    try {
+      await stopCamera();
+      const qr = new Html5Qrcode(READER_ELEMENT_ID);
+      scannerRef.current = qr;
+      await qr.start(
+        { facingMode: 'environment' },
+        { fps: 10, qrbox: { width: 220, height: 220 } },
+        (decodedText) => {
+          void stopCamera();
+          void verifyCode(decodedText);
+        },
+        () => {
+          // Ignore per-frame decode misses
+        }
+      );
+      setCameraActive(true);
+    } catch (err) {
+      scannerRef.current = null;
+      setCameraActive(false);
+      setLookupError(
+        err instanceof Error
+          ? `Camera unavailable (${err.message}). Upload a QR image or enter Pass ID below.`
+          : 'Camera permission denied or unavailable. Upload a QR image or enter Pass ID below.'
+      );
+    } finally {
+      setCameraBusy(false);
+    }
+  };
+
+  const handleScanImageFile = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setLookupError(null);
+    setLookingUp(true);
+    try {
+      await stopCamera();
+      const qr = new Html5Qrcode(READER_ELEMENT_ID);
+      const decoded = await qr.scanFile(file, true);
+      qr.clear();
+      await verifyCode(decoded);
+    } catch {
+      setLookupError('No valid CampusGate QR credential detected in the selected image.');
+      setLookingUp(false);
+    }
+  };
+
+  const handleManualLookup = (e) => {
+    e.preventDefault();
+    void verifyCode(manualInput);
+  };
+
+  const handleActionRefresh = async (actionFn) => {
+    if (!scannedResult) return;
+    await actionFn(scannedResult.visitor.id);
+    await verifyCode(scannedResult.visitor.passCode);
+  };
+
+  const visitor = scannedResult?.visitor || null;
+  const building = scannedResult?.building || null;
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <section className="lg:col-span-6 bg-white border border-[#E2E6EC] rounded-lg overflow-hidden">
+        <div className="px-5 py-4 border-b border-[#E2E6EC] flex items-center justify-between gap-3">
+          <div>
+            <h2 className="text-sm font-semibold text-[#111827]">
+              Gate QR Pass Scanner
+            </h2>
+            <p className="text-xs text-[#6B7280] mt-0.5">
+              Scan printed or digital visitor badges via camera, image upload, or pass code.
+            </p>
+          </div>
+          <QrCode className="w-4 h-4 text-[#13294B] shrink-0" aria-hidden="true" />
+        </div>
+
+        <div className="p-5 space-y-4">
+          <div className="border border-[#E2E6EC] rounded-md bg-[#F9FAFB] overflow-hidden">
+            <div
+              id={READER_ELEMENT_ID}
+              className={`w-full ${cameraActive ? 'min-h-[260px]' : 'min-h-[160px] flex items-center justify-center'}`}
+            >
+              {!cameraActive && (
+                <div className="p-6 text-center space-y-2">
+                  <QrCode className="w-8 h-8 text-[#9CA3AF] mx-auto" aria-hidden="true" />
+                  <p className="text-xs text-[#6B7280]">
+                    Camera scanner standby. Activate camera or scan a badge code below.
+                  </p>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            {!cameraActive ? (
+              <button
+                type="button"
+                disabled={cameraBusy}
+                onClick={() => void startCamera()}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-[#13294B] rounded-md hover:bg-[#1B3A6B] disabled:opacity-60"
+              >
+                {cameraBusy ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+                ) : (
+                  <Camera className="w-3.5 h-3.5" aria-hidden="true" />
+                )}
+                <span>{cameraBusy ? 'Starting Camera...' : 'Start Camera Scan'}</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => void stopCamera()}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#111827] bg-white border border-[#D1D5DB] rounded-md hover:bg-[#F3F4F6]"
+              >
+                <CameraOff className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Stop Camera</span>
+              </button>
+            )}
+
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              onChange={(e) => void handleScanImageFile(e)}
+              className="hidden"
+            />
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#374151] bg-white border border-[#D1D5DB] rounded-md hover:bg-[#F9FAFB]"
+            >
+              <ImageUp className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Scan QR Image</span>
+            </button>
+          </div>
+
+          <form onSubmit={handleManualLookup} className="pt-3 border-t border-[#E2E6EC] space-y-2">
+            <label htmlFor="manual-pass-code" className="block text-xs font-medium text-[#374151]">
+              Manual Pass ID Lookup
+            </label>
+            <div className="flex items-center gap-2">
+              <div className="relative flex-1">
+                <Search
+                  className="w-4 h-4 text-[#6B7280] absolute left-3 top-1/2 -translate-y-1/2"
+                  aria-hidden="true"
+                />
+                <input
+                  id="manual-pass-code"
+                  type="text"
+                  value={manualInput}
+                  onChange={(e) => setManualInput(e.target.value)}
+                  placeholder="CV-1234-ABCD"
+                  className="w-full pl-9 pr-3 py-2 text-xs font-mono uppercase border border-[#D1D5DB] rounded-md"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={lookingUp || !manualInput.trim()}
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#13294B] rounded-md hover:bg-[#1B3A6B] disabled:opacity-60 whitespace-nowrap"
+              >
+                {lookingUp && <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />}
+                <span>Verify Pass</span>
+              </button>
+            </div>
+          </form>
+
+          {lookupError && (
+            <div
+              role="alert"
+              className="p-3 rounded-md border border-[#FECACA] bg-[#FEF2F2] text-xs text-[#991B1B]"
+            >
+              {lookupError}
+            </div>
+          )}
+        </div>
+      </section>
+
+      <section className="lg:col-span-6 bg-white border border-[#E2E6EC] rounded-lg overflow-hidden">
+        <div className="px-5 py-4 border-b border-[#E2E6EC]">
+          <h2 className="text-sm font-semibold text-[#111827]">
+            Verified Credential Details
+          </h2>
+          <p className="text-xs text-[#6B7280] mt-0.5">
+            Real-time clearance status and gate check-in/out controls.
+          </p>
+        </div>
+
+        {!visitor ? (
+          <div className="px-6 py-14 text-center">
+            <p className="text-sm font-medium text-[#111827]">No badge scanned yet</p>
+            <p className="text-xs text-[#6B7280] mt-1">
+              Scan a visitor QR pass or enter a Pass ID to inspect authorization and log entry.
+            </p>
+          </div>
+        ) : (
+          <div className="p-5 space-y-5">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="min-w-0">
+                <div className="font-mono tabular-nums text-xs text-[#6B7280]">
+                  {visitor.passCode}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onSelectVisitor(visitor)}
+                  className="text-base font-semibold text-[#111827] hover:text-[#13294B] text-left"
+                >
+                  {visitor.fullName}
+                </button>
+                <div className="text-xs text-[#6B7280]">
+                  {visitor.organization || 'Independent Guest'} · {visitor.purpose}
+                </div>
+              </div>
+              <StatusIndicator status={visitor.status} />
+            </div>
+
+            <dl className="grid grid-cols-2 gap-3 text-xs border border-[#E2E6EC] rounded-md p-3.5 bg-[#FAFAFA]">
+              <div>
+                <dt className="text-[#6B7280]">Destination</dt>
+                <dd className="text-[#111827] font-medium mt-0.5">
+                  {building
+                    ? `${building.code} · ${building.name}`
+                    : visitor.buildingNameFallback || visitor.buildingId}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-[#6B7280]">Entry Gate</dt>
+                <dd className="text-[#111827] font-medium mt-0.5">{visitor.gateName}</dd>
+              </div>
+              <div>
+                <dt className="text-[#6B7280]">Campus Host</dt>
+                <dd className="text-[#111827] mt-0.5">
+                  {visitor.hostName} ({visitor.hostDepartment})
+                </dd>
+              </div>
+              <div>
+                <dt className="text-[#6B7280]">Scheduled</dt>
+                <dd className="text-[#111827] font-mono tabular-nums mt-0.5">
+                  {formatDateShort(visitor.scheduledDate)} · {visitor.scheduledStartTime}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-[#6B7280]">Photo ID</dt>
+                <dd className="text-[#111827] mt-0.5">
+                  {visitor.idType}
+                  {visitor.idLast4 ? ` · ••${visitor.idLast4}` : ''}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-[#6B7280]">Escort Policy</dt>
+                <dd className="text-[#111827] mt-0.5">
+                  {visitor.escortRequired ? 'Escort Required' : 'Standard Access'}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-[#6B7280]">Checked In</dt>
+                <dd className="text-[#111827] font-mono tabular-nums mt-0.5">
+                  {formatDateTimeShort(visitor.checkInAt)}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-[#6B7280]">Checked Out</dt>
+                <dd className="text-[#111827] font-mono tabular-nums mt-0.5">
+                  {formatDateTimeShort(visitor.checkOutAt)}
+                </dd>
+              </div>
+            </dl>
+
+            <div className="flex flex-wrap items-center gap-2.5 pt-2 border-t border-[#E2E6EC]">
+              {visitor.status === 'pending_approval' && (
+                <button
+                  type="button"
+                  onClick={() => void handleActionRefresh((id) => onApprove(id, 'Cleared at Gate Scanner'))}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-[#13294B] rounded-md hover:bg-[#1B3A6B]"
+                >
+                  <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Approve Visit</span>
+                </button>
+              )}
+
+              {visitor.status === 'expected' && (
+                <button
+                  type="button"
+                  onClick={() => void handleActionRefresh(onCheckIn)}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-[#13294B] rounded-md hover:bg-[#1B3A6B]"
+                >
+                  <LogIn className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Check In Visitor</span>
+                </button>
+              )}
+
+              {visitor.status === 'checked_in' && (
+                <button
+                  type="button"
+                  onClick={() => void handleActionRefresh(onCheckOut)}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#111827] bg-white border border-[#D1D5DB] rounded-md hover:bg-[#F3F4F6]"
+                >
+                  <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Check Out Visitor</span>
+                </button>
+              )}
+
+              {(visitor.status === 'expected' || visitor.status === 'checked_in') && (
+                <button
+                  type="button"
+                  onClick={() => onOpenPass(visitor)}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#374151] bg-white border border-[#D1D5DB] rounded-md hover:bg-[#F9FAFB]"
+                >
+                  <FileBadge2 className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>View 4×6 Pass</span>
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}

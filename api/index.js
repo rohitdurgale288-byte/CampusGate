@@ -1,12 +1,12 @@
 import 'dotenv/config';
-import express, { type NextFunction, type Request, type Response } from 'express';
-import { createBackendApp } from '../backend/app.ts';
+import express from 'express';
+import { createBackendApp } from '../backend/app.js';
 
 const app = express();
 app.set('trust proxy', 1);
 
 const jsonParser = express.json({ limit: '1mb' });
-app.use((req: Request, res: Response, next: NextFunction) => {
+app.use((req, res, next) => {
   if (req.body !== undefined && typeof req.body === 'object') {
     next();
     return;
