@@ -49,11 +49,11 @@ export function VisitorLogView({
 
   return (
     <div className="space-y-4">
-      <div className="bg-white border border-[#E2E6EC] rounded-lg p-4 space-y-3">
+      <div className="framer-surface rounded-xl p-4 space-y-3">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div className="relative flex-1 max-w-md">
             <Search
-              className="w-4 h-4 text-[#6B7280] absolute left-3 top-1/2 -translate-y-1/2"
+              className="w-4 h-4 text-[#71717A] absolute left-3 top-1/2 -translate-y-1/2"
               aria-hidden="true"
             />
             <input
@@ -61,7 +61,7 @@ export function VisitorLogView({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search visitor name, pass ID, host, or organization..."
-              className="w-full pl-9 pr-3 py-2 text-xs border border-[#D1D5DB] rounded-md"
+              className="w-full pl-9 pr-3 py-2 text-xs text-white bg-[#111218] border border-white/15 rounded-lg placeholder:text-[#71717A]"
               aria-label="Search visitor records"
             />
           </div>
@@ -72,7 +72,7 @@ export function VisitorLogView({
                 value={buildingFilter}
                 onChange={(e) => setBuildingFilter(e.target.value)}
                 aria-label="Filter by building"
-                className="px-3 py-2 text-xs border border-[#D1D5DB] rounded-md bg-white"
+                className="px-3 py-2 text-xs text-white border border-white/15 rounded-lg bg-[#111218]"
               >
                 <option value="all">All Buildings</option>
                 {buildings.map((b) => (
@@ -87,7 +87,7 @@ export function VisitorLogView({
               type="button"
               disabled={filteredVisitors.length === 0}
               onClick={() => exportVisitorsCsv(filteredVisitors, buildings)}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#374151] bg-white border border-[#D1D5DB] rounded-md hover:bg-[#F9FAFB] disabled:opacity-50 whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#E4E4E7] bg-[#111218] border border-white/15 rounded-lg hover:bg-white/[0.08] disabled:opacity-40 whitespace-nowrap transition-colors"
             >
               <Download className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Export CSV</span>
@@ -95,7 +95,7 @@ export function VisitorLogView({
           </div>
         </div>
 
-        <div className="flex items-center gap-1 p-1 bg-[#F3F4F6] rounded-md overflow-x-auto">
+        <div className="flex items-center gap-1 p-1 bg-[#111218] border border-white/[0.06] rounded-lg overflow-x-auto">
           {STATUS_FILTERS.map((f) => {
             const active = statusFilter === f.key;
             return (
@@ -103,10 +103,10 @@ export function VisitorLogView({
                 key={f.key}
                 type="button"
                 onClick={() => setStatusFilter(f.key)}
-                className={`px-3 py-1.5 text-xs font-medium rounded transition-colors whitespace-nowrap shrink-0 ${
+                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
                   active
-                    ? 'bg-white text-[#111827] shadow-xs'
-                    : 'text-[#6B7280] hover:text-[#111827]'
+                    ? 'bg-[#0099FF]/20 text-white border border-[#0099FF]/35'
+                    : 'text-[#71717A] border border-transparent hover:text-white'
                 }`}
               >
                 {f.label}
@@ -116,15 +116,15 @@ export function VisitorLogView({
         </div>
       </div>
 
-      <section className="bg-white border border-[#E2E6EC] rounded-lg overflow-hidden">
+      <section className="framer-surface rounded-xl overflow-hidden">
         {filteredVisitors.length === 0 ? (
           <div className="px-6 py-12 text-center">
-            <p className="text-sm font-medium text-[#111827]">
+            <p className="text-sm font-medium text-white">
               {visitors.length === 0
                 ? 'No visitor records logged yet'
                 : 'No records match the current filters'}
             </p>
-            <p className="text-xs text-[#6B7280] mt-1">
+            <p className="text-xs text-[#71717A] mt-1">
               {visitors.length === 0
                 ? 'Register a visitor or wait for incoming self-service visit requests.'
                 : 'Adjust your search term or status filter to see more entries.'}
@@ -133,7 +133,7 @@ export function VisitorLogView({
               <button
                 type="button"
                 onClick={onNavigateRegister}
-                className="mt-4 inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-[#13294B] rounded-md hover:bg-[#1B3A6B]"
+                className="mt-4 inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-[#0099FF] rounded-lg hover:bg-[#0088EE] shadow-[0_0_20px_rgba(0,153,255,0.28)]"
               >
                 <UserPlus className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Register Visitor</span>
@@ -144,7 +144,7 @@ export function VisitorLogView({
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-[#E2E6EC] bg-[#FAFAFA] text-[11px] font-medium text-[#6B7280]">
+                <tr className="border-b border-white/[0.08] bg-white/[0.02] text-[11px] font-medium text-[#71717A]">
                   <th className="py-2.5 px-4 whitespace-nowrap">Pass ID</th>
                   <th className="py-2.5 px-4 whitespace-nowrap">Visitor</th>
                   <th className="py-2.5 px-4 whitespace-nowrap">Destination</th>
@@ -155,38 +155,38 @@ export function VisitorLogView({
                   <th className="py-2.5 px-4 text-right whitespace-nowrap">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E2E6EC] text-xs">
+              <tbody className="divide-y divide-white/[0.06] text-xs">
                 {filteredVisitors.map((v) => {
                   const bldg = buildingMap.get(v.buildingId);
                   return (
                     <tr
                       key={v.id}
                       onClick={() => onSelectVisitor(v)}
-                      className="hover:bg-[#F9FAFB] cursor-pointer transition-colors"
+                      className="hover:bg-white/[0.03] cursor-pointer transition-colors"
                     >
-                      <td className="py-2.5 px-4 font-mono tabular-nums text-[#111827] whitespace-nowrap">
+                      <td className="py-2.5 px-4 font-mono tabular-nums text-[#38BDF8] whitespace-nowrap">
                         {v.passCode}
                       </td>
                       <td className="py-2.5 px-4">
-                        <div className="font-medium text-[#111827]">{v.fullName}</div>
-                        <div className="text-[11px] text-[#6B7280]">
+                        <div className="font-medium text-white">{v.fullName}</div>
+                        <div className="text-[11px] text-[#71717A]">
                           {v.organization || 'Independent'} · {v.purpose}
                         </div>
                       </td>
-                      <td className="py-2.5 px-4 text-[#374151]">
+                      <td className="py-2.5 px-4 text-[#D4D4D8]">
                         <div>
                           {bldg ? `${bldg.code} · ${bldg.name}` : v.buildingNameFallback || v.buildingId}
                         </div>
-                        <div className="text-[11px] text-[#6B7280]">{v.gateName}</div>
+                        <div className="text-[11px] text-[#71717A]">{v.gateName}</div>
                       </td>
-                      <td className="py-2.5 px-4 text-[#374151]">
+                      <td className="py-2.5 px-4 text-[#D4D4D8]">
                         <div>{v.hostName}</div>
-                        <div className="text-[11px] text-[#6B7280]">{v.hostDepartment}</div>
+                        <div className="text-[11px] text-[#71717A]">{v.hostDepartment}</div>
                       </td>
-                      <td className="py-2.5 px-4 font-mono tabular-nums text-[#4B5563] whitespace-nowrap">
+                      <td className="py-2.5 px-4 font-mono tabular-nums text-[#A1A1AA] whitespace-nowrap">
                         {formatDateShort(v.scheduledDate)} · {v.scheduledStartTime}
                       </td>
-                      <td className="py-2.5 px-4 font-mono tabular-nums text-[#4B5563] whitespace-nowrap">
+                      <td className="py-2.5 px-4 font-mono tabular-nums text-[#A1A1AA] whitespace-nowrap">
                         {formatTimeShort(v.checkInAt)} / {formatTimeShort(v.checkOutAt)}
                       </td>
                       <td className="py-2.5 px-4 whitespace-nowrap">
@@ -201,7 +201,7 @@ export function VisitorLogView({
                             <button
                               type="button"
                               onClick={() => onOpenPass(v)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium text-[#374151] bg-white border border-[#D1D5DB] rounded hover:bg-[#F3F4F6]"
+                              className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium text-[#E4E4E7] bg-[#111218] border border-white/15 rounded-md hover:bg-white/[0.08]"
                             >
                               <FileBadge2 className="w-3 h-3" aria-hidden="true" />
                               <span>Pass</span>
@@ -211,7 +211,7 @@ export function VisitorLogView({
                             <button
                               type="button"
                               onClick={() => onCheckIn(v.id)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium text-white bg-[#13294B] rounded hover:bg-[#1B3A6B]"
+                              className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium text-white bg-[#0099FF] rounded-md hover:bg-[#0088EE]"
                             >
                               <LogIn className="w-3 h-3" aria-hidden="true" />
                               <span>Check In</span>
@@ -221,7 +221,7 @@ export function VisitorLogView({
                             <button
                               type="button"
                               onClick={() => onCheckOut(v.id)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium text-[#111827] bg-white border border-[#D1D5DB] rounded hover:bg-[#F3F4F6]"
+                              className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium text-white bg-[#181920] border border-white/15 rounded-md hover:bg-white/[0.08]"
                             >
                               <LogOut className="w-3 h-3" aria-hidden="true" />
                               <span>Check Out</span>

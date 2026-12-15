@@ -267,19 +267,19 @@ function CampusGateWorkspace() {
       {loading ? (
         <WorkspaceLoadingScreen />
       ) : loadError ? (
-        <div className="min-h-screen bg-[#F6F7F9] flex items-center justify-center p-6">
-          <div className="max-w-md w-full bg-white border border-[#E2E6EC] rounded-lg p-6 space-y-3 text-center">
-            <h1 className="text-base font-semibold text-[#111827]">
+        <div className="min-h-screen framer-canvas flex items-center justify-center p-6">
+          <div className="max-w-md w-full framer-surface rounded-xl p-6 space-y-3 text-center">
+            <h1 className="text-base font-semibold text-white">
               Unable to connect to campus server
             </h1>
-            <p className="text-xs text-[#6B7280]">{loadError}</p>
+            <p className="text-xs text-[#A1A1AA]">{loadError}</p>
             <button
               type="button"
               onClick={() => {
                 setLoading(true);
                 void refreshBootstrap();
               }}
-              className="px-4 py-2 text-xs font-medium text-white bg-[#13294B] rounded-md hover:bg-[#1B3A6B]"
+              className="px-4 py-2 text-xs font-medium text-white bg-[#0099FF] rounded-lg hover:bg-[#0088EE] shadow-[0_0_20px_rgba(0,153,255,0.28)] transition-all"
             >
               Retry Connection
             </button>
@@ -313,7 +313,7 @@ function CampusGateWorkspace() {
           <ToastBanner message={toastMessage} />
         </>
       ) : (
-        <div className="min-h-screen flex bg-[#F6F7F9] text-[#111827]">
+        <div className="min-h-screen flex framer-canvas text-[#F4F4F5]">
           <aside className="no-print hidden lg:block w-[248px] shrink-0 sticky top-0 h-screen">
             <SidebarContent
               pendingCount={pendingCount}
@@ -326,15 +326,15 @@ function CampusGateWorkspace() {
           {mobileNavOpen && (
             <div className="no-print fixed inset-0 z-50 flex lg:hidden">
               <div
-                className="fixed inset-0 bg-slate-900/40"
+                className="fixed inset-0 bg-black/75 backdrop-blur-xs"
                 onClick={() => setMobileNavOpen(false)}
                 aria-hidden="true"
               />
-              <div className="relative z-10 w-[260px] h-full bg-white">
+              <div className="relative z-10 w-[260px] h-full bg-[#070709]">
                 <button
                   type="button"
                   onClick={() => setMobileNavOpen(false)}
-                  className="absolute top-3.5 right-3 p-1.5 text-[#6B7280] hover:text-[#111827] rounded-md"
+                  className="absolute top-3.5 right-3 p-1.5 text-[#71717A] hover:text-white rounded-md"
                   aria-label="Close menu"
                 >
                   <X className="w-4 h-4" />
@@ -350,24 +350,24 @@ function CampusGateWorkspace() {
           )}
 
           <div className="flex-1 min-w-0 flex flex-col">
-            <header className="no-print h-14 bg-white border-b border-[#E2E6EC] px-4 sm:px-6 flex items-center justify-between gap-4 sticky top-0 z-30">
+            <header className="no-print h-14 bg-[#070709]/80 backdrop-blur-xl border-b border-white/[0.08] px-4 sm:px-6 flex items-center justify-between gap-4 sticky top-0 z-30">
               <div className="flex items-center gap-3 min-w-0">
                 <button
                   type="button"
                   onClick={() => setMobileNavOpen(true)}
-                  className="lg:hidden p-1.5 text-[#374151] hover:text-[#111827] border border-[#E2E6EC] rounded-md"
+                  className="lg:hidden p-1.5 text-[#D4D4D8] hover:text-white border border-white/15 rounded-md"
                   aria-label="Open navigation menu"
                 >
                   <Menu className="w-4 h-4" />
                 </button>
                 <div className="flex items-center gap-2 text-sm min-w-0">
-                  <span className="text-[#6B7280] hidden sm:inline whitespace-nowrap">
+                  <span className="text-[#71717A] hidden sm:inline whitespace-nowrap">
                     Admin Console
                   </span>
-                  <span className="text-[#9CA3AF] hidden sm:inline" aria-hidden="true">
+                  <span className="text-[#52525B] hidden sm:inline" aria-hidden="true">
                     /
                   </span>
-                  <h1 className="font-semibold text-[#111827] truncate">
+                  <h1 className="font-semibold text-white truncate">
                     {currentPageTitle}
                   </h1>
                 </div>
@@ -378,9 +378,9 @@ function CampusGateWorkspace() {
                   <button
                     type="button"
                     onClick={() => navigate('/scanner')}
-                    className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#374151] bg-white border border-[#D1D5DB] rounded-md hover:bg-[#F9FAFB] transition-colors whitespace-nowrap shrink-0"
+                    className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#E4E4E7] bg-[#111218] border border-white/15 rounded-lg hover:bg-white/[0.08] transition-colors whitespace-nowrap shrink-0"
                   >
-                    <QrCode className="w-3.5 h-3.5" aria-hidden="true" />
+                    <QrCode className="w-3.5 h-3.5 text-[#38BDF8]" aria-hidden="true" />
                     <span>Scan Pass</span>
                   </button>
                 )}
@@ -388,7 +388,7 @@ function CampusGateWorkspace() {
                   <button
                     type="button"
                     onClick={() => navigate('/register')}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-[#13294B] rounded-md hover:bg-[#1B3A6B] transition-colors whitespace-nowrap shrink-0"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-[#0099FF] rounded-lg hover:bg-[#0088EE] shadow-[0_0_20px_rgba(0,153,255,0.28)] transition-all whitespace-nowrap shrink-0"
                   >
                     <UserPlus className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Register Visitor</span>
@@ -536,12 +536,12 @@ export default function App() {
 
 function SidebarContent({ pendingCount, session, onNavigateClose, onSignOut }) {
   return (
-    <div className="flex flex-col h-full bg-white border-r border-[#E2E6EC]">
-      <div className="h-14 px-5 border-b border-[#E2E6EC] flex items-center gap-2.5 shrink-0">
-        <div className="w-7 h-7 rounded bg-[#13294B] text-white flex items-center justify-center shrink-0">
+    <div className="flex flex-col h-full bg-[#070709]/90 backdrop-blur-xl border-r border-white/[0.08]">
+      <div className="h-14 px-5 border-b border-white/[0.08] flex items-center gap-2.5 shrink-0">
+        <div className="w-7 h-7 rounded-lg bg-[#0099FF] text-white flex items-center justify-center shrink-0 shadow-[0_0_16px_rgba(0,153,255,0.45)]">
           <ShieldCheck className="w-4 h-4" aria-hidden="true" />
         </div>
-        <span className="font-semibold text-sm text-[#111827] tracking-tight whitespace-nowrap">
+        <span className="font-semibold text-sm text-white tracking-tight whitespace-nowrap">
           CampusGate
         </span>
       </div>
@@ -554,23 +554,28 @@ function SidebarContent({ pendingCount, session, onNavigateClose, onSignOut }) {
             end={path === '/'}
             onClick={onNavigateClose}
             className={({ isActive }) =>
-              `w-full flex items-center justify-between gap-2.5 px-3 py-2 text-[13px] font-medium rounded-md transition-colors whitespace-nowrap ${
+              `w-full flex items-center justify-between gap-2.5 px-3 py-2 text-[13px] font-medium rounded-lg transition-all whitespace-nowrap ${
                 isActive
-                  ? 'bg-[#13294B] text-white'
-                  : 'text-[#374151] hover:bg-[#F3F4F6] hover:text-[#111827]'
+                  ? 'bg-[#0099FF]/15 text-white border border-[#0099FF]/35 shadow-[0_0_16px_rgba(0,153,255,0.12)]'
+                  : 'text-[#A1A1AA] border border-transparent hover:bg-white/[0.05] hover:text-white'
               }`
             }
           >
             {({ isActive }) => (
               <>
                 <span className="flex items-center gap-2.5 min-w-0">
-                  <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <Icon
+                    className={`w-4 h-4 shrink-0 ${isActive ? 'text-[#38BDF8]' : ''}`}
+                    aria-hidden="true"
+                  />
                   <span className="truncate">{label}</span>
                 </span>
                 {path === '/approvals' && pendingCount > 0 && (
                   <span
-                    className={`font-mono tabular-nums text-xs ${
-                      isActive ? 'text-slate-200' : 'text-[#B45309]'
+                    className={`font-mono tabular-nums text-xs px-1.5 py-0.5 rounded-full ${
+                      isActive
+                        ? 'bg-[#0099FF]/25 text-[#38BDF8]'
+                        : 'bg-amber-500/15 text-[#FBBF24]'
                     }`}
                   >
                     {pendingCount}
@@ -582,17 +587,17 @@ function SidebarContent({ pendingCount, session, onNavigateClose, onSignOut }) {
         ))}
       </nav>
 
-      <div className="p-4 border-t border-[#E2E6EC] text-xs space-y-2.5">
+      <div className="p-4 border-t border-white/[0.08] text-xs space-y-2.5">
         <div className="space-y-0.5">
-          <div className="font-medium text-[#111827] truncate">{session.name}</div>
-          <div className="text-[#6B7280] truncate">
+          <div className="font-medium text-white truncate">{session.name}</div>
+          <div className="text-[#71717A] truncate">
             {session.role} · {session.gateAssignment}
           </div>
         </div>
         <button
           type="button"
           onClick={onSignOut}
-          className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#374151] bg-white border border-[#D1D5DB] rounded-md hover:bg-[#F9FAFB] transition-colors"
+          className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#E4E4E7] bg-[#111218] border border-white/15 rounded-lg hover:bg-white/[0.08] transition-colors"
         >
           <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
           <span>Sign Out</span>
@@ -607,13 +612,13 @@ function ToastBanner({ message }) {
     <AnimatePresence>
       {message && (
         <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: 6 }}
+          initial={{ opacity: 0, y: 10, scale: 0.98 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: 6, scale: 0.98 }}
           transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
           role="status"
           aria-live="polite"
-          className="no-print fixed bottom-5 right-5 z-50 px-4 py-2.5 bg-[#111827] text-white text-xs font-medium rounded-md border border-slate-700 shadow-sm"
+          className="no-print fixed bottom-5 right-5 z-50 px-4 py-2.5 bg-[#111218]/95 backdrop-blur-md text-white text-xs font-medium rounded-lg border border-[#0099FF]/35 shadow-[0_8px_32px_rgba(0,0,0,0.6)]"
         >
           {message}
         </motion.div>

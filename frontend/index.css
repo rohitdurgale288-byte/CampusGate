@@ -5,14 +5,26 @@
     --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --framer-bg: #000000;
+    --framer-surface: #0A0A0D;
+    --framer-surface-2: #111217;
+    --framer-border: rgba(255, 255, 255, 0.08);
+    --framer-border-strong: rgba(255, 255, 255, 0.16);
+    --framer-blue: #0099FF;
   }
 
   html {
     font-family: var(--font-sans);
-    background-color: #F6F7F9;
-    color: #111827;
+    background-color: #000000;
+    color: #F4F4F5;
+    color-scheme: dark;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: #000000;
+    color: #F4F4F5;
   }
 
   h1, h2, h3, h4, .font-display {
@@ -24,6 +36,34 @@
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
   }
+
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: #0099FF !important;
+    box-shadow: 0 0 0 2px rgba(0, 153, 255, 0.22);
+  }
+}
+
+/* Framer Workflows black canvas with subtle dot-grid + ambient spotlight */
+.framer-canvas {
+  background-color: #000000;
+  background-image:
+    radial-gradient(ellipse 80% 45% at 50% -10%, rgba(0, 153, 255, 0.14), transparent 70%),
+    radial-gradient(ellipse 50% 35% at 85% 10%, rgba(99, 102, 241, 0.09), transparent 70%),
+    radial-gradient(rgba(255, 255, 255, 0.075) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 24px 24px;
+  background-attachment: fixed;
+}
+
+.framer-surface {
+  background-color: rgba(11, 12, 16, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(14px);
+}
+
+.framer-surface-elevated {
+  background-color: #111218;
+  border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 @keyframes skeleton-sweep {
@@ -47,10 +87,55 @@
   }
 }
 
+@keyframes workflow-beam {
+  0% {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(300%);
+    opacity: 0;
+  }
+}
+
+@keyframes ambient-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.workflow-beam-line {
+  position: relative;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.workflow-beam-line::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 38%;
+  background: linear-gradient(90deg, transparent, #0099FF, #60A5FA, transparent);
+  animation: workflow-beam 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.framer-float {
+  animation: ambient-float 5s ease-in-out infinite;
+}
+
 .skeleton-shimmer {
   position: relative;
   overflow: hidden;
-  background-color: #E5E7EB;
+  background-color: #16171D;
 }
 
 .skeleton-shimmer::after {
@@ -61,7 +146,7 @@
   background: linear-gradient(
     90deg,
     rgba(255, 255, 255, 0) 0%,
-    rgba(255, 255, 255, 0.65) 50%,
+    rgba(255, 255, 255, 0.08) 50%,
     rgba(255, 255, 255, 0) 100%
   );
   animation: skeleton-sweep 1.35s cubic-bezier(0.16, 1, 0.3, 1) infinite;
@@ -74,7 +159,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   .skeleton-shimmer::after,
-  .loading-track-bar {
+  .loading-track-bar,
+  .workflow-beam-line::after,
+  .framer-float {
     animation: none;
   }
 }
@@ -84,20 +171,24 @@
     display: none !important;
   }
 
-  body {
+  html, body {
     background: #FFFFFF !important;
+    color: #111827 !important;
+    color-scheme: light !important;
   }
 
   .print-pass-sheet {
     box-shadow: none !important;
     border: 1px solid #D1D5DB !important;
+    background: #FFFFFF !important;
+    color: #111827 !important;
   }
 }
 
 #campusgate-qr-reader {
   display: block;
   width: 100%;
-  background-color: #0F172A;
+  background-color: #050507;
 }
 
 #campusgate-qr-reader video {
@@ -107,4 +198,3 @@
   max-height: 360px;
   object-fit: cover;
 }
-

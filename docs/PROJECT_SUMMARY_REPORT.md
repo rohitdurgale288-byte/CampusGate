@@ -63,7 +63,7 @@
 
 ---
 
-### Prompt 5 — Generate & Continuously Update Summary Report (Markdown + PDF) on GitHub
+### Prompt 5 — Generate & Maintain Summary Report (Markdown + PDF) on GitHub
 - **User Prompt:** *"now make sure u genrte a summary report of what has being chnagd what has being added what has beinf failed with each and every prompt i give and keep on updating it on github as a DOC pdf so i know what all has beign used and explain me things used in the project"*
 - **Added:**
   - `docs/PROJECT_SUMMARY_REPORT.md` — Living Markdown documentation & prompt-by-prompt changelog.
@@ -72,6 +72,22 @@
   - Established the documentation structure to update both the Markdown doc and PDF on GitHub with each prompt going forward.
 - **Failed / Blockers:**
   - `pandoc` and `wkhtmltopdf` were not installed on the system; used installed `/Applications/Google Chrome.app` headless PDF rendering instead.
+- **Commit:** `1920865`
+
+---
+
+### Prompt 6 — Apply Framer Workflows Black Theme & Motion Animations
+- **User Prompt:** *"https://www.framer.com/workflows?utm_source=dribbble&utm_medium=paid&utm_campaign=automations26 add this theme. along wuth few animation s"* → *"copy this black theme..."*
+- **Changed:**
+  - Updated `frontend/index.css` to a pure black `#000000` Framer Workflows canvas (`framer-canvas` dot-grid + ambient `#0099FF` radial spotlight), frosted obsidian `.framer-surface` cards, dark `color-scheme: dark` form focus rings, animated `.workflow-beam-line` connectors, `.framer-float` subtle float keyframe, and dark skeleton shimmer (while keeping `@media print` white for printable passes).
+  - Updated `registry/magicui/interactive-hover-button.jsx` to dark obsidian (`#111218` surface, `border-white/15`, `#0099FF` expanding hover fill & glow).
+  - Updated all application views (`frontend/App.jsx`, `AuthPortalView.jsx`, `OverviewView.jsx`, `VisitorLogView.jsx`, `RegisterVisitorView.jsx`, `ApprovalsView.jsx`, `QrScannerView.jsx`, `FacilitiesPolicyView.jsx`, `VisitorSelfServicePortal.jsx`, `VisitorDrawer.jsx`, `PassModal.jsx`, `StatusIndicator.jsx`, `LoadingSkeleton.jsx`) to the black theme while preserving the crisp white printable badge sheet inside `PassModal.jsx`.
+- **Added:**
+  - Animated **Live Security Flow** workflow node pipeline (`Google Identity` → `Host & Watchlist` → `QR Gate Credential`) with animated beam connectors and hover slide in `AuthPortalView.jsx`.
+  - Staggered `motion/react` metric card entrances, hover lifts (`whileHover={{ y: -2 }}`), glowing status dots, and floating QR scanner standby icon.
+  - Updated `docs/PROJECT_SUMMARY_REPORT.md` and `docs/CampusGate_Summary_Report.pdf`.
+- **Failed / Blockers:**
+  - Initial `browser` subagent launched to inspect Framer URL was explicitly canceled by the user; proceeded directly with the Framer Workflows black canvas & workflow-node aesthetic and verified `npm run lint` passes.
 
 ---
 

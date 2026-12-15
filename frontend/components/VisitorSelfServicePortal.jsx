@@ -130,61 +130,61 @@ export function VisitorSelfServicePortal({
   };
 
   const myVisitsSection = (
-    <section className="bg-white border border-[#E2E6EC] rounded-lg overflow-hidden">
-      <div className="px-5 py-4 border-b border-[#E2E6EC]">
-        <h1 className="text-sm font-semibold text-[#111827]">
+    <section className="framer-surface rounded-xl overflow-hidden">
+      <div className="px-5 py-4 border-b border-white/[0.08]">
+        <h1 className="text-sm font-semibold text-white">
           Submitted Campus Visits
         </h1>
-        <p className="text-xs text-[#6B7280] mt-0.5">
+        <p className="text-xs text-[#71717A] mt-0.5">
           Track approval status and download your QR-verified PDF pass once cleared.
         </p>
       </div>
 
       {myVisits.length === 0 ? (
         <div className="px-6 py-12 text-center">
-          <p className="text-sm font-medium text-[#111827]">No visits registered under {session.email}</p>
-          <p className="text-xs text-[#6B7280] mt-1">
+          <p className="text-sm font-medium text-white">No visits registered under {session.email}</p>
+          <p className="text-xs text-[#71717A] mt-1">
             Submit a campus visit request to receive host clearance and a printable PDF pass.
           </p>
           <button
             type="button"
             onClick={() => navigate('/portal/request')}
-            className="mt-4 px-3.5 py-2 text-xs font-medium text-white bg-[#13294B] rounded-md hover:bg-[#1B3A6B] transition-colors"
+            className="mt-4 px-3.5 py-2 text-xs font-medium text-white bg-[#0099FF] rounded-lg hover:bg-[#0088EE] shadow-[0_0_20px_rgba(0,153,255,0.28)] transition-all"
           >
             Register First Visit
           </button>
         </div>
       ) : (
-        <div className="divide-y divide-[#E2E6EC]">
+        <div className="divide-y divide-white/[0.06]">
           {myVisits.map((v) => {
             const bldg = buildings.find((b) => b.id === v.buildingId);
             const passReady = v.status === 'expected' || v.status === 'checked_in';
             return (
               <div
                 key={v.id}
-                className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-white/[0.02] transition-colors"
               >
                 <div className="space-y-1 min-w-0">
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-[#6B7280]">
-                    <span className="font-mono tabular-nums font-medium text-[#111827]">
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-[#71717A]">
+                    <span className="font-mono tabular-nums font-medium text-[#38BDF8]">
                       {v.passCode}
                     </span>
                     <span aria-hidden="true">·</span>
-                    <span>{v.purpose}</span>
+                    <span className="text-[#A1A1AA]">{v.purpose}</span>
                     <span aria-hidden="true">·</span>
                     <span className="font-mono tabular-nums">
                       {formatDateShort(v.scheduledDate)} at {v.scheduledStartTime}
                     </span>
                   </div>
-                  <div className="text-sm font-medium text-[#111827]">
+                  <div className="text-sm font-medium text-white">
                     {bldg ? `${bldg.code} · ${bldg.name}` : v.buildingNameFallback || v.buildingId}
                     {v.roomOrArea ? ` — ${v.roomOrArea}` : ''}
                   </div>
-                  <div className="text-xs text-[#4B5563]">
+                  <div className="text-xs text-[#A1A1AA]">
                     Host: {v.hostName} ({v.hostDepartment}) · Gate: {v.gateName}
                   </div>
                   {v.approvalNotes && (
-                    <p className="text-xs text-[#6B7280]">{v.approvalNotes}</p>
+                    <p className="text-xs text-[#71717A]">{v.approvalNotes}</p>
                   )}
                 </div>
 
@@ -194,13 +194,13 @@ export function VisitorSelfServicePortal({
                     <button
                       type="button"
                       onClick={() => onOpenPass(v)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-[#13294B] rounded-md hover:bg-[#1B3A6B] transition-colors whitespace-nowrap"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-[#0099FF] rounded-lg hover:bg-[#0088EE] transition-colors whitespace-nowrap"
                     >
                       <FileBadge2 className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>View PDF Pass</span>
                     </button>
                   ) : (
-                    <span className="text-xs text-[#6B7280] whitespace-nowrap">
+                    <span className="text-xs text-[#71717A] whitespace-nowrap">
                       {v.status === 'pending_approval' ? 'Pass unlocks upon approval' : ''}
                     </span>
                   )}
@@ -214,21 +214,21 @@ export function VisitorSelfServicePortal({
   );
 
   const requestFormSection = (
-    <section className="bg-white border border-[#E2E6EC] rounded-lg overflow-hidden">
-      <div className="px-6 py-4 border-b border-[#E2E6EC]">
-        <h1 className="text-base font-semibold text-[#111827]">
+    <section className="framer-surface rounded-xl overflow-hidden">
+      <div className="px-6 py-4 border-b border-white/[0.08]">
+        <h1 className="text-base font-semibold text-white">
           Campus Visit Registration
         </h1>
-        <p className="text-xs text-[#6B7280] mt-0.5">
-          Your visit request will be routed for host & security approval.
+        <p className="text-xs text-[#71717A] mt-0.5">
+          Your visit request will be routed for host &amp; security approval.
         </p>
       </div>
 
       <form onSubmit={(e) => void handleSubmit(e)} className="p-6 space-y-6" noValidate>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label htmlFor="self-name" className="block text-xs font-medium text-[#374151] mb-1">
-              Full Name <span className="text-[#B91C1C]">*</span>
+            <label htmlFor="self-name" className="block text-xs font-medium text-[#D4D4D8] mb-1">
+              Full Name <span className="text-[#F87171]">*</span>
             </label>
             <input
               id="self-name"
@@ -236,17 +236,17 @@ export function VisitorSelfServicePortal({
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               readOnly={session.authProvider === 'google'}
-              className={`w-full px-3 py-2 text-sm border border-[#D1D5DB] rounded-md ${
-                session.authProvider === 'google' ? 'bg-[#F8FAFC] text-[#4B5563]' : 'bg-white'
+              className={`w-full px-3 py-2 text-sm border border-white/15 rounded-lg ${
+                session.authProvider === 'google' ? 'bg-[#090A0E] text-[#A1A1AA]' : 'bg-[#111218] text-white'
               }`}
             />
             {errors.fullName && (
-              <p className="text-xs text-[#B91C1C] mt-1">{errors.fullName}</p>
+              <p className="text-xs text-[#F87171] mt-1">{errors.fullName}</p>
             )}
           </div>
 
           <div>
-            <label htmlFor="self-email" className="block text-xs font-medium text-[#374151] mb-1">
+            <label htmlFor="self-email" className="block text-xs font-medium text-[#D4D4D8] mb-1">
               Verified Email
             </label>
             <input
@@ -254,12 +254,12 @@ export function VisitorSelfServicePortal({
               type="email"
               value={session.email}
               readOnly
-              className="w-full px-3 py-2 text-sm border border-[#D1D5DB] rounded-md bg-[#F8FAFC] text-[#4B5563]"
+              className="w-full px-3 py-2 text-sm border border-white/15 rounded-lg bg-[#090A0E] text-[#A1A1AA]"
             />
           </div>
 
           <div>
-            <label htmlFor="self-org" className="block text-xs font-medium text-[#374151] mb-1">
+            <label htmlFor="self-org" className="block text-xs font-medium text-[#D4D4D8] mb-1">
               Organization or Affiliation
             </label>
             <input
@@ -268,12 +268,12 @@ export function VisitorSelfServicePortal({
               value={organization}
               onChange={(e) => setOrganization(e.target.value)}
               placeholder="Company or institution"
-              className="w-full px-3 py-2 text-sm border border-[#D1D5DB] rounded-md"
+              className="w-full px-3 py-2 text-sm text-white bg-[#111218] border border-white/15 rounded-lg placeholder:text-[#71717A]"
             />
           </div>
 
           <div>
-            <label htmlFor="self-phone" className="block text-xs font-medium text-[#374151] mb-1">
+            <label htmlFor="self-phone" className="block text-xs font-medium text-[#D4D4D8] mb-1">
               Mobile Phone
             </label>
             <input
@@ -282,20 +282,20 @@ export function VisitorSelfServicePortal({
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="(000) 000-0000"
-              className="w-full px-3 py-2 text-sm border border-[#D1D5DB] rounded-md"
+              className="w-full px-3 py-2 text-sm text-white bg-[#111218] border border-white/15 rounded-lg placeholder:text-[#71717A]"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label htmlFor="self-id-type" className="block text-xs font-medium text-[#374151] mb-1">
+              <label htmlFor="self-id-type" className="block text-xs font-medium text-[#D4D4D8] mb-1">
                 Photo ID Type
               </label>
               <select
                 id="self-id-type"
                 value={idType}
                 onChange={(e) => setIdType(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-[#D1D5DB] rounded-md bg-white"
+                className="w-full px-3 py-2 text-sm text-white border border-white/15 rounded-lg bg-[#111218]"
               >
                 {ID_TYPES.map((t) => (
                   <option key={t} value={t}>
@@ -305,7 +305,7 @@ export function VisitorSelfServicePortal({
               </select>
             </div>
             <div>
-              <label htmlFor="self-id-last4" className="block text-xs font-medium text-[#374151] mb-1">
+              <label htmlFor="self-id-last4" className="block text-xs font-medium text-[#D4D4D8] mb-1">
                 ID Last 4 Digits
               </label>
               <input
@@ -315,16 +315,16 @@ export function VisitorSelfServicePortal({
                 value={idLast4}
                 onChange={(e) => setIdLast4(e.target.value)}
                 placeholder="0000"
-                className="w-full px-3 py-2 text-sm font-mono tabular-nums border border-[#D1D5DB] rounded-md"
+                className="w-full px-3 py-2 text-sm font-mono tabular-nums text-white bg-[#111218] border border-white/15 rounded-lg placeholder:text-[#71717A]"
               />
               {errors.idLast4 && (
-                <p className="text-xs text-[#B91C1C] mt-1">{errors.idLast4}</p>
+                <p className="text-xs text-[#F87171] mt-1">{errors.idLast4}</p>
               )}
             </div>
           </div>
 
           <div>
-            <label htmlFor="self-plate" className="block text-xs font-medium text-[#374151] mb-1">
+            <label htmlFor="self-plate" className="block text-xs font-medium text-[#D4D4D8] mb-1">
               Vehicle License Plate (optional)
             </label>
             <input
@@ -333,23 +333,23 @@ export function VisitorSelfServicePortal({
               value={vehiclePlate}
               onChange={(e) => setVehiclePlate(e.target.value)}
               placeholder="License plate"
-              className="w-full px-3 py-2 text-sm font-mono uppercase border border-[#D1D5DB] rounded-md"
+              className="w-full px-3 py-2 text-sm font-mono uppercase text-white bg-[#111218] border border-white/15 rounded-lg placeholder:text-[#71717A]"
             />
           </div>
         </div>
 
-        <hr className="border-[#E2E6EC]" />
+        <hr className="border-white/[0.08]" />
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label htmlFor="self-purpose" className="block text-xs font-medium text-[#374151] mb-1">
+            <label htmlFor="self-purpose" className="block text-xs font-medium text-[#D4D4D8] mb-1">
               Visit Purpose
             </label>
             <select
               id="self-purpose"
               value={purpose}
               onChange={(e) => setPurpose(e.target.value)}
-              className="w-full px-3 py-2 text-sm border border-[#D1D5DB] rounded-md bg-white"
+              className="w-full px-3 py-2 text-sm text-white border border-white/15 rounded-lg bg-[#111218]"
             >
               {PURPOSES.map((p) => (
                 <option key={p} value={p}>
@@ -360,8 +360,8 @@ export function VisitorSelfServicePortal({
           </div>
 
           <div>
-            <label htmlFor="self-host" className="block text-xs font-medium text-[#374151] mb-1">
-              Host Name <span className="text-[#B91C1C]">*</span>
+            <label htmlFor="self-host" className="block text-xs font-medium text-[#D4D4D8] mb-1">
+              Host Name <span className="text-[#F87171]">*</span>
             </label>
             <input
               id="self-host"
@@ -369,16 +369,16 @@ export function VisitorSelfServicePortal({
               value={hostName}
               onChange={(e) => setHostName(e.target.value)}
               placeholder="Campus host full name"
-              className="w-full px-3 py-2 text-sm border border-[#D1D5DB] rounded-md"
+              className="w-full px-3 py-2 text-sm text-white bg-[#111218] border border-white/15 rounded-lg placeholder:text-[#71717A]"
             />
             {errors.hostName && (
-              <p className="text-xs text-[#B91C1C] mt-1">{errors.hostName}</p>
+              <p className="text-xs text-[#F87171] mt-1">{errors.hostName}</p>
             )}
           </div>
 
           <div>
-            <label htmlFor="self-dept" className="block text-xs font-medium text-[#374151] mb-1">
-              Host Department <span className="text-[#B91C1C]">*</span>
+            <label htmlFor="self-dept" className="block text-xs font-medium text-[#D4D4D8] mb-1">
+              Host Department <span className="text-[#F87171]">*</span>
             </label>
             <input
               id="self-dept"
@@ -386,15 +386,15 @@ export function VisitorSelfServicePortal({
               value={hostDepartment}
               onChange={(e) => setHostDepartment(e.target.value)}
               placeholder="Department or office"
-              className="w-full px-3 py-2 text-sm border border-[#D1D5DB] rounded-md"
+              className="w-full px-3 py-2 text-sm text-white bg-[#111218] border border-white/15 rounded-lg placeholder:text-[#71717A]"
             />
             {errors.hostDepartment && (
-              <p className="text-xs text-[#B91C1C] mt-1">{errors.hostDepartment}</p>
+              <p className="text-xs text-[#F87171] mt-1">{errors.hostDepartment}</p>
             )}
           </div>
 
           <div>
-            <label htmlFor="self-host-email" className="block text-xs font-medium text-[#374151] mb-1">
+            <label htmlFor="self-host-email" className="block text-xs font-medium text-[#D4D4D8] mb-1">
               Host Email (optional)
             </label>
             <input
@@ -403,21 +403,21 @@ export function VisitorSelfServicePortal({
               value={hostEmail}
               onChange={(e) => setHostEmail(e.target.value)}
               placeholder="host@institution.edu"
-              className="w-full px-3 py-2 text-sm border border-[#D1D5DB] rounded-md"
+              className="w-full px-3 py-2 text-sm text-white bg-[#111218] border border-white/15 rounded-lg placeholder:text-[#71717A]"
             />
           </div>
 
           <div>
             {activeBuildings.length > 0 ? (
               <>
-                <label htmlFor="self-bldg" className="block text-xs font-medium text-[#374151] mb-1">
-                  Destination Building <span className="text-[#B91C1C]">*</span>
+                <label htmlFor="self-bldg" className="block text-xs font-medium text-[#D4D4D8] mb-1">
+                  Destination Building <span className="text-[#F87171]">*</span>
                 </label>
                 <select
                   id="self-bldg"
                   value={buildingId}
                   onChange={(e) => setBuildingId(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-[#D1D5DB] rounded-md bg-white"
+                  className="w-full px-3 py-2 text-sm text-white border border-white/15 rounded-lg bg-[#111218]"
                 >
                   {activeBuildings.map((b) => (
                     <option key={b.id} value={b.id}>
@@ -428,8 +428,8 @@ export function VisitorSelfServicePortal({
               </>
             ) : (
               <>
-                <label htmlFor="self-custom-bldg" className="block text-xs font-medium text-[#374151] mb-1">
-                  Destination Building <span className="text-[#B91C1C]">*</span>
+                <label htmlFor="self-custom-bldg" className="block text-xs font-medium text-[#D4D4D8] mb-1">
+                  Destination Building <span className="text-[#F87171]">*</span>
                 </label>
                 <input
                   id="self-custom-bldg"
@@ -437,17 +437,17 @@ export function VisitorSelfServicePortal({
                   value={customBuildingName}
                   onChange={(e) => setCustomBuildingName(e.target.value)}
                   placeholder="Building or facility name"
-                  className="w-full px-3 py-2 text-sm border border-[#D1D5DB] rounded-md"
+                  className="w-full px-3 py-2 text-sm text-white bg-[#111218] border border-white/15 rounded-lg placeholder:text-[#71717A]"
                 />
               </>
             )}
             {errors.buildingId && (
-              <p className="text-xs text-[#B91C1C] mt-1">{errors.buildingId}</p>
+              <p className="text-xs text-[#F87171] mt-1">{errors.buildingId}</p>
             )}
           </div>
 
           <div>
-            <label htmlFor="self-room" className="block text-xs font-medium text-[#374151] mb-1">
+            <label htmlFor="self-room" className="block text-xs font-medium text-[#D4D4D8] mb-1">
               Room or Area
             </label>
             <input
@@ -456,25 +456,25 @@ export function VisitorSelfServicePortal({
               value={roomOrArea}
               onChange={(e) => setRoomOrArea(e.target.value)}
               placeholder="Room number or lobby"
-              className="w-full px-3 py-2 text-sm border border-[#D1D5DB] rounded-md"
+              className="w-full px-3 py-2 text-sm text-white bg-[#111218] border border-white/15 rounded-lg placeholder:text-[#71717A]"
             />
           </div>
 
           <div className="grid grid-cols-3 gap-2.5 md:col-span-2">
             <div>
-              <label htmlFor="self-date" className="block text-xs font-medium text-[#374151] mb-1">
-                Visit Date <span className="text-[#B91C1C]">*</span>
+              <label htmlFor="self-date" className="block text-xs font-medium text-[#D4D4D8] mb-1">
+                Visit Date <span className="text-[#F87171]">*</span>
               </label>
               <input
                 id="self-date"
                 type="date"
                 value={scheduledDate}
                 onChange={(e) => setScheduledDate(e.target.value)}
-                className="w-full px-2.5 py-2 text-xs font-mono tabular-nums border border-[#D1D5DB] rounded-md"
+                className="w-full px-2.5 py-2 text-xs font-mono tabular-nums text-white bg-[#111218] border border-white/15 rounded-lg"
               />
             </div>
             <div>
-              <label htmlFor="self-time" className="block text-xs font-medium text-[#374151] mb-1">
+              <label htmlFor="self-time" className="block text-xs font-medium text-[#D4D4D8] mb-1">
                 Arrival Time
               </label>
               <input
@@ -482,18 +482,18 @@ export function VisitorSelfServicePortal({
                 type="time"
                 value={scheduledStartTime}
                 onChange={(e) => setScheduledStartTime(e.target.value)}
-                className="w-full px-2.5 py-2 text-xs font-mono tabular-nums border border-[#D1D5DB] rounded-md"
+                className="w-full px-2.5 py-2 text-xs font-mono tabular-nums text-white bg-[#111218] border border-white/15 rounded-lg"
               />
             </div>
             <div>
-              <label htmlFor="self-dur" className="block text-xs font-medium text-[#374151] mb-1">
+              <label htmlFor="self-dur" className="block text-xs font-medium text-[#D4D4D8] mb-1">
                 Duration
               </label>
               <select
                 id="self-dur"
                 value={expectedDurationHours}
                 onChange={(e) => setExpectedDurationHours(e.target.value)}
-                className="w-full px-2.5 py-2 text-xs font-mono tabular-nums border border-[#D1D5DB] rounded-md bg-white"
+                className="w-full px-2.5 py-2 text-xs font-mono tabular-nums text-white border border-white/15 rounded-lg bg-[#111218]"
               >
                 <option value="1">1 hour</option>
                 <option value="2">2 hours</option>
@@ -505,7 +505,7 @@ export function VisitorSelfServicePortal({
         </div>
 
         <div>
-          <label htmlFor="self-notes" className="block text-xs font-medium text-[#374151] mb-1">
+          <label htmlFor="self-notes" className="block text-xs font-medium text-[#D4D4D8] mb-1">
             Visit Details or Notes
           </label>
           <textarea
@@ -514,22 +514,22 @@ export function VisitorSelfServicePortal({
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="Purpose details or parking information..."
-            className="w-full px-3 py-2 text-sm border border-[#D1D5DB] rounded-md"
+            className="w-full px-3 py-2 text-sm text-white bg-[#111218] border border-white/15 rounded-lg placeholder:text-[#71717A]"
           />
         </div>
 
-        <div className="pt-4 border-t border-[#E2E6EC] flex items-center justify-end gap-2.5">
+        <div className="pt-4 border-t border-white/[0.08] flex items-center justify-end gap-2.5">
           <button
             type="button"
             onClick={() => navigate('/portal')}
-            className="px-4 py-2 text-xs font-medium text-[#374151] bg-white border border-[#D1D5DB] rounded-md hover:bg-[#F9FAFB]"
+            className="px-4 py-2 text-xs font-medium text-[#E4E4E7] bg-[#111218] border border-white/15 rounded-lg hover:bg-white/[0.08]"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={submitting}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#13294B] rounded-md hover:bg-[#1B3A6B] disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#0099FF] rounded-lg hover:bg-[#0088EE] shadow-[0_0_20px_rgba(0,153,255,0.28)] disabled:opacity-60"
           >
             {submitting && <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />}
             <span>{submitting ? 'Submitting...' : 'Submit Visit Request'}</span>
@@ -540,27 +540,27 @@ export function VisitorSelfServicePortal({
   );
 
   return (
-    <div className="min-h-screen bg-[#F6F7F9] flex flex-col">
-      <header className="no-print h-14 bg-white border-b border-[#E2E6EC] px-4 sm:px-6 flex items-center justify-between gap-4 sticky top-0 z-30">
+    <div className="min-h-screen framer-canvas flex flex-col text-[#F4F4F5]">
+      <header className="no-print h-14 bg-[#070709]/80 backdrop-blur-xl border-b border-white/[0.08] px-4 sm:px-6 flex items-center justify-between gap-4 sticky top-0 z-30">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-7 h-7 rounded bg-[#13294B] text-white flex items-center justify-center shrink-0">
+          <div className="w-7 h-7 rounded-lg bg-[#0099FF] text-white flex items-center justify-center shrink-0 shadow-[0_0_16px_rgba(0,153,255,0.45)]">
             <ShieldCheck className="w-4 h-4" aria-hidden="true" />
           </div>
-          <span className="font-semibold text-sm text-[#111827] tracking-tight truncate">
+          <span className="font-semibold text-sm text-white tracking-tight truncate">
             CampusGate Portal
           </span>
         </div>
 
         <div className="flex items-center gap-4 shrink-0">
           <div className="hidden sm:block text-right text-xs">
-            <div className="font-medium text-[#111827]">{session.name}</div>
-            <div className="text-[#6B7280]">{session.email} · Google Verified</div>
+            <div className="font-medium text-white">{session.name}</div>
+            <div className="text-[#71717A]">{session.email} · Google Verified</div>
           </div>
 
           <button
             type="button"
             onClick={() => void onSignOut()}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#374151] bg-white border border-[#D1D5DB] rounded-md hover:bg-[#F9FAFB] transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#E4E4E7] bg-[#111218] border border-white/15 rounded-lg hover:bg-white/[0.08] transition-colors whitespace-nowrap"
           >
             <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Sign Out</span>
@@ -570,25 +570,25 @@ export function VisitorSelfServicePortal({
 
       <main className="no-print flex-1 max-w-4xl w-full mx-auto p-4 sm:p-6 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="inline-flex items-center p-0.5 bg-[#E2E6EC]/60 rounded-md border border-[#E2E6EC]">
+          <div className="inline-flex items-center p-1 bg-[#111218] rounded-lg border border-white/[0.08]">
             <button
               type="button"
               onClick={() => navigate('/portal')}
-              className={`px-3.5 py-1.5 text-xs font-medium rounded transition-colors whitespace-nowrap ${
+              className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
                 !isRequestTab
-                  ? 'bg-white text-[#111827] shadow-xs'
-                  : 'text-[#6B7280] hover:text-[#111827]'
+                  ? 'bg-[#0099FF]/20 text-white border border-[#0099FF]/35'
+                  : 'text-[#71717A] border border-transparent hover:text-white'
               }`}
             >
-              My Visits & Passes ({myVisits.length})
+              My Visits &amp; Passes ({myVisits.length})
             </button>
             <button
               type="button"
               onClick={() => navigate('/portal/request')}
-              className={`px-3.5 py-1.5 text-xs font-medium rounded transition-colors whitespace-nowrap ${
+              className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
                 isRequestTab
-                  ? 'bg-white text-[#111827] shadow-xs'
-                  : 'text-[#6B7280] hover:text-[#111827]'
+                  ? 'bg-[#0099FF]/20 text-white border border-[#0099FF]/35'
+                  : 'text-[#71717A] border border-transparent hover:text-white'
               }`}
             >
               Register a Visit
@@ -599,7 +599,7 @@ export function VisitorSelfServicePortal({
             <button
               type="button"
               onClick={() => navigate('/portal/request')}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-[#13294B] rounded-md hover:bg-[#1B3A6B] transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-[#0099FF] rounded-lg hover:bg-[#0088EE] shadow-[0_0_20px_rgba(0,153,255,0.28)] transition-all whitespace-nowrap"
             >
               <Plus className="w-3.5 h-3.5" aria-hidden="true" />
               <span>New Visit Request</span>

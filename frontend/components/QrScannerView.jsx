@@ -212,28 +212,28 @@ export function QrScannerView({
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      <section className="lg:col-span-6 bg-white border border-[#E2E6EC] rounded-lg overflow-hidden">
-        <div className="px-5 py-4 border-b border-[#E2E6EC] flex items-center justify-between gap-3">
+      <section className="lg:col-span-6 framer-surface rounded-xl overflow-hidden">
+        <div className="px-5 py-4 border-b border-white/[0.08] flex items-center justify-between gap-3">
           <div>
-            <h2 className="text-sm font-semibold text-[#111827]">
+            <h2 className="text-sm font-semibold text-white">
               Gate QR Pass Scanner
             </h2>
-            <p className="text-xs text-[#6B7280] mt-0.5">
+            <p className="text-xs text-[#71717A] mt-0.5">
               Scan printed or digital visitor badges via camera, image upload, or pass code.
             </p>
           </div>
-          <QrCode className="w-4 h-4 text-[#13294B] shrink-0" aria-hidden="true" />
+          <QrCode className="w-4 h-4 text-[#38BDF8] shrink-0" aria-hidden="true" />
         </div>
 
         <div className="p-5 space-y-4">
-          <div className="relative border border-[#E2E6EC] rounded-md bg-[#F9FAFB] overflow-hidden min-h-[260px]">
+          <div className="relative border border-white/10 rounded-lg bg-[#050507] overflow-hidden min-h-[260px]">
             <div id={READER_ELEMENT_ID} className="w-full min-h-[260px]" />
             <div id={FILE_READER_ELEMENT_ID} className="hidden" />
             {!cameraActive && (
-              <div className="absolute inset-0 flex items-center justify-center bg-[#F9FAFB] p-6 text-center pointer-events-none">
+              <div className="absolute inset-0 flex items-center justify-center bg-[#070709] p-6 text-center pointer-events-none">
                 <div className="space-y-2">
-                  <QrCode className="w-8 h-8 text-[#9CA3AF] mx-auto" aria-hidden="true" />
-                  <p className="text-xs text-[#6B7280]">
+                  <QrCode className="w-8 h-8 text-[#52525B] mx-auto framer-float" aria-hidden="true" />
+                  <p className="text-xs text-[#71717A]">
                     {cameraBusy
                       ? 'Initializing camera feed...'
                       : 'Camera scanner standby. Activate camera or scan a badge code below.'}
@@ -245,14 +245,14 @@ export function QrScannerView({
 
           {cameras.length > 1 && (
             <div>
-              <label htmlFor="camera-device-select" className="block text-xs font-medium text-[#374151] mb-1">
+              <label htmlFor="camera-device-select" className="block text-xs font-medium text-[#D4D4D8] mb-1">
                 Camera Source
               </label>
               <select
                 id="camera-device-select"
                 value={selectedCameraId}
                 onChange={(e) => void handleCameraSwitch(e.target.value)}
-                className="w-full px-3 py-2 text-xs border border-[#D1D5DB] rounded-md bg-white"
+                className="w-full px-3 py-2 text-xs text-white border border-white/15 rounded-lg bg-[#111218]"
               >
                 {cameras.map((cam, idx) => (
                   <option key={cam.id} value={cam.id}>
@@ -269,7 +269,7 @@ export function QrScannerView({
                 type="button"
                 disabled={cameraBusy}
                 onClick={() => void startCamera()}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-[#13294B] rounded-md hover:bg-[#1B3A6B] disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-[#0099FF] rounded-lg hover:bg-[#0088EE] shadow-[0_0_20px_rgba(0,153,255,0.28)] disabled:opacity-60 transition-all"
               >
                 {cameraBusy ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
@@ -282,7 +282,7 @@ export function QrScannerView({
               <button
                 type="button"
                 onClick={() => void stopCamera()}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#111827] bg-white border border-[#D1D5DB] rounded-md hover:bg-[#F3F4F6]"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-[#181920] border border-white/15 rounded-lg hover:bg-white/[0.08]"
               >
                 <CameraOff className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Stop Camera</span>
@@ -299,21 +299,21 @@ export function QrScannerView({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#374151] bg-white border border-[#D1D5DB] rounded-md hover:bg-[#F9FAFB]"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#E4E4E7] bg-[#111218] border border-white/15 rounded-lg hover:bg-white/[0.08]"
             >
               <ImageUp className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Scan QR Image</span>
             </button>
           </div>
 
-          <form onSubmit={handleManualLookup} className="pt-3 border-t border-[#E2E6EC] space-y-2">
-            <label htmlFor="manual-pass-code" className="block text-xs font-medium text-[#374151]">
+          <form onSubmit={handleManualLookup} className="pt-3 border-t border-white/[0.08] space-y-2">
+            <label htmlFor="manual-pass-code" className="block text-xs font-medium text-[#D4D4D8]">
               Manual Pass ID Lookup
             </label>
             <div className="flex items-center gap-2">
               <div className="relative flex-1">
                 <Search
-                  className="w-4 h-4 text-[#6B7280] absolute left-3 top-1/2 -translate-y-1/2"
+                  className="w-4 h-4 text-[#71717A] absolute left-3 top-1/2 -translate-y-1/2"
                   aria-hidden="true"
                 />
                 <input
@@ -322,13 +322,13 @@ export function QrScannerView({
                   value={manualInput}
                   onChange={(e) => setManualInput(e.target.value)}
                   placeholder="CV-1234-ABCD"
-                  className="w-full pl-9 pr-3 py-2 text-xs font-mono uppercase border border-[#D1D5DB] rounded-md"
+                  className="w-full pl-9 pr-3 py-2 text-xs font-mono uppercase text-white bg-[#111218] border border-white/15 rounded-lg placeholder:text-[#71717A]"
                 />
               </div>
               <button
                 type="submit"
                 disabled={lookingUp || !manualInput.trim()}
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#13294B] rounded-md hover:bg-[#1B3A6B] disabled:opacity-60 whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#0099FF] rounded-lg hover:bg-[#0088EE] disabled:opacity-50 whitespace-nowrap"
               >
                 {lookingUp && <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />}
                 <span>Verify Pass</span>
@@ -339,7 +339,7 @@ export function QrScannerView({
           {lookupError && (
             <div
               role="alert"
-              className="p-3 rounded-md border border-[#FECACA] bg-[#FEF2F2] text-xs text-[#991B1B]"
+              className="p-3 rounded-lg border border-rose-500/30 bg-rose-500/10 text-xs text-[#FCA5A5]"
             >
               {lookupError}
             </div>
@@ -347,20 +347,20 @@ export function QrScannerView({
         </div>
       </section>
 
-      <section className="lg:col-span-6 bg-white border border-[#E2E6EC] rounded-lg overflow-hidden">
-        <div className="px-5 py-4 border-b border-[#E2E6EC]">
-          <h2 className="text-sm font-semibold text-[#111827]">
+      <section className="lg:col-span-6 framer-surface rounded-xl overflow-hidden">
+        <div className="px-5 py-4 border-b border-white/[0.08]">
+          <h2 className="text-sm font-semibold text-white">
             Verified Credential Details
           </h2>
-          <p className="text-xs text-[#6B7280] mt-0.5">
+          <p className="text-xs text-[#71717A] mt-0.5">
             Real-time clearance status and gate check-in/out controls.
           </p>
         </div>
 
         {!visitor ? (
           <div className="px-6 py-14 text-center">
-            <p className="text-sm font-medium text-[#111827]">No badge scanned yet</p>
-            <p className="text-xs text-[#6B7280] mt-1">
+            <p className="text-sm font-medium text-white">No badge scanned yet</p>
+            <p className="text-xs text-[#71717A] mt-1">
               Scan a visitor QR pass or enter a Pass ID to inspect authorization and log entry.
             </p>
           </div>
@@ -368,81 +368,81 @@ export function QrScannerView({
           <div className="p-5 space-y-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0">
-                <div className="font-mono tabular-nums text-xs text-[#6B7280]">
+                <div className="font-mono tabular-nums text-xs text-[#38BDF8]">
                   {visitor.passCode}
                 </div>
                 <button
                   type="button"
                   onClick={() => onSelectVisitor(visitor)}
-                  className="text-base font-semibold text-[#111827] hover:text-[#13294B] text-left"
+                  className="text-base font-semibold text-white hover:text-[#38BDF8] text-left transition-colors"
                 >
                   {visitor.fullName}
                 </button>
-                <div className="text-xs text-[#6B7280]">
+                <div className="text-xs text-[#71717A]">
                   {visitor.organization || 'Independent Guest'} · {visitor.purpose}
                 </div>
               </div>
               <StatusIndicator status={visitor.status} />
             </div>
 
-            <dl className="grid grid-cols-2 gap-3 text-xs border border-[#E2E6EC] rounded-md p-3.5 bg-[#FAFAFA]">
+            <dl className="grid grid-cols-2 gap-3 text-xs border border-white/[0.08] rounded-lg p-3.5 bg-[#111218]">
               <div>
-                <dt className="text-[#6B7280]">Destination</dt>
-                <dd className="text-[#111827] font-medium mt-0.5">
+                <dt className="text-[#71717A]">Destination</dt>
+                <dd className="text-white font-medium mt-0.5">
                   {building
                     ? `${building.code} · ${building.name}`
                     : visitor.buildingNameFallback || visitor.buildingId}
                 </dd>
               </div>
               <div>
-                <dt className="text-[#6B7280]">Entry Gate</dt>
-                <dd className="text-[#111827] font-medium mt-0.5">{visitor.gateName}</dd>
+                <dt className="text-[#71717A]">Entry Gate</dt>
+                <dd className="text-white font-medium mt-0.5">{visitor.gateName}</dd>
               </div>
               <div>
-                <dt className="text-[#6B7280]">Campus Host</dt>
-                <dd className="text-[#111827] mt-0.5">
+                <dt className="text-[#71717A]">Campus Host</dt>
+                <dd className="text-[#D4D4D8] mt-0.5">
                   {visitor.hostName} ({visitor.hostDepartment})
                 </dd>
               </div>
               <div>
-                <dt className="text-[#6B7280]">Scheduled</dt>
-                <dd className="text-[#111827] font-mono tabular-nums mt-0.5">
+                <dt className="text-[#71717A]">Scheduled</dt>
+                <dd className="text-[#D4D4D8] font-mono tabular-nums mt-0.5">
                   {formatDateShort(visitor.scheduledDate)} · {visitor.scheduledStartTime}
                 </dd>
               </div>
               <div>
-                <dt className="text-[#6B7280]">Photo ID</dt>
-                <dd className="text-[#111827] mt-0.5">
+                <dt className="text-[#71717A]">Photo ID</dt>
+                <dd className="text-[#D4D4D8] mt-0.5">
                   {visitor.idType}
                   {visitor.idLast4 ? ` · ••${visitor.idLast4}` : ''}
                 </dd>
               </div>
               <div>
-                <dt className="text-[#6B7280]">Escort Policy</dt>
-                <dd className="text-[#111827] mt-0.5">
+                <dt className="text-[#71717A]">Escort Policy</dt>
+                <dd className="text-[#D4D4D8] mt-0.5">
                   {visitor.escortRequired ? 'Escort Required' : 'Standard Access'}
                 </dd>
               </div>
               <div>
-                <dt className="text-[#6B7280]">Checked In</dt>
-                <dd className="text-[#111827] font-mono tabular-nums mt-0.5">
+                <dt className="text-[#71717A]">Checked In</dt>
+                <dd className="text-[#D4D4D8] font-mono tabular-nums mt-0.5">
                   {formatDateTimeShort(visitor.checkInAt)}
                 </dd>
               </div>
               <div>
-                <dt className="text-[#6B7280]">Checked Out</dt>
-                <dd className="text-[#111827] font-mono tabular-nums mt-0.5">
+                <dt className="text-[#71717A]">Checked Out</dt>
+                <dd className="text-[#D4D4D8] font-mono tabular-nums mt-0.5">
                   {formatDateTimeShort(visitor.checkOutAt)}
                 </dd>
               </div>
             </dl>
 
-            <div className="flex flex-wrap items-center gap-2.5 pt-2 border-t border-[#E2E6EC]">
+            <div className="flex flex-wrap items-center gap-2.5 pt-2 border-t border-white/[0.08]">
               {visitor.status === 'pending_approval' && (
                 <button
                   type="button"
                   onClick={() => void handleActionRefresh((id) => onApprove(id, 'Cleared at Gate Scanner'))}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-[#13294B] rounded-md hover:bg-[#1B3A6B]"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-[#0099FF] rounded-lg hover:bg-[#0088EE]"
                 >
                   <Check className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Approve Visit</span>
@@ -453,7 +453,7 @@ export function QrScannerView({
                 <button
                   type="button"
                   onClick={() => void handleActionRefresh(onCheckIn)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-[#13294B] rounded-md hover:bg-[#1B3A6B]"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-[#0099FF] rounded-lg hover:bg-[#0088EE] shadow-[0_0_20px_rgba(0,153,255,0.28)]"
                 >
                   <LogIn className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Check In Visitor</span>
@@ -464,7 +464,7 @@ export function QrScannerView({
                 <button
                   type="button"
                   onClick={() => void handleActionRefresh(onCheckOut)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#111827] bg-white border border-[#D1D5DB] rounded-md hover:bg-[#F3F4F6]"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-[#181920] border border-white/15 rounded-lg hover:bg-white/[0.08]"
                 >
                   <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Check Out Visitor</span>
@@ -475,7 +475,7 @@ export function QrScannerView({
                 <button
                   type="button"
                   onClick={() => onOpenPass(visitor)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#374151] bg-white border border-[#D1D5DB] rounded-md hover:bg-[#F9FAFB]"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#E4E4E7] bg-[#111218] border border-white/15 rounded-lg hover:bg-white/[0.08]"
                 >
                   <FileBadge2 className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>View 4×6 Pass</span>

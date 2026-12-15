@@ -92,16 +92,16 @@ export function FacilitiesPolicyView({
       {policyError && (
         <div
           role="alert"
-          className="p-3 rounded-md border border-[#FECACA] bg-[#FEF2F2] text-xs text-[#991B1B]"
+          className="p-3 rounded-lg border border-rose-500/30 bg-rose-500/10 text-xs text-[#FCA5A5]"
         >
           {policyError}
         </div>
       )}
 
-      <section className="bg-white border border-[#E2E6EC] rounded-lg overflow-hidden">
-        <div className="px-5 py-4 border-b border-[#E2E6EC]">
-          <h2 className="text-sm font-semibold text-[#111827]">Campus Buildings & Access Tiers</h2>
-          <p className="text-xs text-[#6B7280] mt-0.5">
+      <section className="framer-surface rounded-xl overflow-hidden">
+        <div className="px-5 py-4 border-b border-white/[0.08]">
+          <h2 className="text-sm font-semibold text-white">Campus Buildings &amp; Access Tiers</h2>
+          <p className="text-xs text-[#71717A] mt-0.5">
             Define authorized campus destinations, entry gates, and escort requirements.
           </p>
         </div>
@@ -112,7 +112,7 @@ export function FacilitiesPolicyView({
             className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end"
           >
             <div>
-              <label htmlFor="b-code" className="block text-xs font-medium text-[#374151] mb-1">
+              <label htmlFor="b-code" className="block text-xs font-medium text-[#D4D4D8] mb-1">
                 Code
               </label>
               <input
@@ -121,11 +121,11 @@ export function FacilitiesPolicyView({
                 value={bCode}
                 onChange={(e) => setBCode(e.target.value)}
                 placeholder="SCI-1"
-                className="w-full px-3 py-2 text-xs font-mono uppercase border border-[#D1D5DB] rounded-md"
+                className="w-full px-3 py-2 text-xs font-mono uppercase text-white bg-[#111218] border border-white/15 rounded-lg placeholder:text-[#71717A]"
               />
             </div>
             <div>
-              <label htmlFor="b-name" className="block text-xs font-medium text-[#374151] mb-1">
+              <label htmlFor="b-name" className="block text-xs font-medium text-[#D4D4D8] mb-1">
                 Building Name
               </label>
               <input
@@ -134,11 +134,11 @@ export function FacilitiesPolicyView({
                 value={bName}
                 onChange={(e) => setBName(e.target.value)}
                 placeholder="Science Hall"
-                className="w-full px-3 py-2 text-xs border border-[#D1D5DB] rounded-md"
+                className="w-full px-3 py-2 text-xs text-white bg-[#111218] border border-white/15 rounded-lg placeholder:text-[#71717A]"
               />
             </div>
             <div>
-              <label htmlFor="b-gate" className="block text-xs font-medium text-[#374151] mb-1">
+              <label htmlFor="b-gate" className="block text-xs font-medium text-[#D4D4D8] mb-1">
                 Entry Gate
               </label>
               <input
@@ -147,18 +147,18 @@ export function FacilitiesPolicyView({
                 value={bGate}
                 onChange={(e) => setBGate(e.target.value)}
                 placeholder="North Gate"
-                className="w-full px-3 py-2 text-xs border border-[#D1D5DB] rounded-md"
+                className="w-full px-3 py-2 text-xs text-white bg-[#111218] border border-white/15 rounded-lg placeholder:text-[#71717A]"
               />
             </div>
             <div>
-              <label htmlFor="b-tier" className="block text-xs font-medium text-[#374151] mb-1">
+              <label htmlFor="b-tier" className="block text-xs font-medium text-[#D4D4D8] mb-1">
                 Access Tier
               </label>
               <select
                 id="b-tier"
                 value={bTier}
                 onChange={(e) => setBTier(e.target.value)}
-                className="w-full px-3 py-2 text-xs border border-[#D1D5DB] rounded-md bg-white"
+                className="w-full px-3 py-2 text-xs text-white border border-white/15 rounded-lg bg-[#111218]"
               >
                 {ACCESS_TIERS.map((t) => (
                   <option key={t} value={t}>
@@ -169,7 +169,7 @@ export function FacilitiesPolicyView({
             </div>
             <button
               type="submit"
-              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-[#13294B] rounded-md hover:bg-[#1B3A6B] whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-[#0099FF] rounded-lg hover:bg-[#0088EE] whitespace-nowrap transition-colors"
             >
               <Plus className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Add Building</span>
@@ -177,32 +177,32 @@ export function FacilitiesPolicyView({
           </form>
 
           {buildings.length === 0 ? (
-            <div className="py-6 text-center text-xs text-[#6B7280] border-t border-[#E2E6EC]">
+            <div className="py-6 text-center text-xs text-[#71717A] border-t border-white/[0.08]">
               No campus buildings configured yet. Add your first building above.
             </div>
           ) : (
-            <div className="border-t border-[#E2E6EC] divide-y divide-[#E2E6EC]">
+            <div className="border-t border-white/[0.08] divide-y divide-white/[0.06]">
               {buildings.map((b) => (
                 <div
                   key={b.id}
                   className="py-3 flex flex-wrap items-center justify-between gap-3 text-xs"
                 >
                   <div>
-                    <span className="font-mono font-semibold text-[#111827]">{b.code}</span>
-                    <span className="text-[#9CA3AF] mx-1.5" aria-hidden="true">·</span>
-                    <span className="font-medium text-[#111827]">{b.name}</span>
-                    <span className="text-[#9CA3AF] mx-1.5" aria-hidden="true">·</span>
-                    <span className="text-[#6B7280]">
+                    <span className="font-mono font-semibold text-[#38BDF8]">{b.code}</span>
+                    <span className="text-[#52525B] mx-1.5" aria-hidden="true">·</span>
+                    <span className="font-medium text-white">{b.name}</span>
+                    <span className="text-[#52525B] mx-1.5" aria-hidden="true">·</span>
+                    <span className="text-[#A1A1AA]">
                       {b.gateName} · {b.accessTier}
                     </span>
                   </div>
                   <button
                     type="button"
                     onClick={() => void onToggleBuilding(b.id)}
-                    className={`px-3 py-1 text-[11px] font-medium rounded border ${
+                    className={`px-3 py-1 text-[11px] font-medium rounded-full border transition-colors ${
                       b.active
-                        ? 'text-[#15803D] border-[#BBF7D0] bg-[#F0FDF4]'
-                        : 'text-[#6B7280] border-[#D1D5DB] bg-[#F9FAFB]'
+                        ? 'text-[#4ADE80] border-emerald-500/30 bg-emerald-500/10'
+                        : 'text-[#A1A1AA] border-white/15 bg-white/[0.04]'
                     }`}
                   >
                     {b.active ? 'Active' : 'Disabled'}
@@ -214,10 +214,10 @@ export function FacilitiesPolicyView({
         </div>
       </section>
 
-      <section className="bg-white border border-[#E2E6EC] rounded-lg overflow-hidden">
-        <div className="px-5 py-4 border-b border-[#E2E6EC]">
-          <h2 className="text-sm font-semibold text-[#111827]">Security Screening Watchlist</h2>
-          <p className="text-xs text-[#6B7280] mt-0.5">
+      <section className="framer-surface rounded-xl overflow-hidden">
+        <div className="px-5 py-4 border-b border-white/[0.08]">
+          <h2 className="text-sm font-semibold text-white">Security Screening Watchlist</h2>
+          <p className="text-xs text-[#71717A] mt-0.5">
             Visitors matching these names or organizations trigger an immediate desk warning during registration.
           </p>
         </div>
@@ -228,7 +228,7 @@ export function FacilitiesPolicyView({
             className="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end"
           >
             <div>
-              <label htmlFor="wl-name" className="block text-xs font-medium text-[#374151] mb-1">
+              <label htmlFor="wl-name" className="block text-xs font-medium text-[#D4D4D8] mb-1">
                 Person Name
               </label>
               <input
@@ -237,11 +237,11 @@ export function FacilitiesPolicyView({
                 value={wName}
                 onChange={(e) => setWName(e.target.value)}
                 placeholder="Full name"
-                className="w-full px-3 py-2 text-xs border border-[#D1D5DB] rounded-md"
+                className="w-full px-3 py-2 text-xs text-white bg-[#111218] border border-white/15 rounded-lg placeholder:text-[#71717A]"
               />
             </div>
             <div>
-              <label htmlFor="wl-org" className="block text-xs font-medium text-[#374151] mb-1">
+              <label htmlFor="wl-org" className="block text-xs font-medium text-[#D4D4D8] mb-1">
                 Organization
               </label>
               <input
@@ -250,11 +250,11 @@ export function FacilitiesPolicyView({
                 value={wOrg}
                 onChange={(e) => setWOrg(e.target.value)}
                 placeholder="Optional organization"
-                className="w-full px-3 py-2 text-xs border border-[#D1D5DB] rounded-md"
+                className="w-full px-3 py-2 text-xs text-white bg-[#111218] border border-white/15 rounded-lg placeholder:text-[#71717A]"
               />
             </div>
             <div>
-              <label htmlFor="wl-reason" className="block text-xs font-medium text-[#374151] mb-1">
+              <label htmlFor="wl-reason" className="block text-xs font-medium text-[#D4D4D8] mb-1">
                 Screening Reason
               </label>
               <input
@@ -263,12 +263,12 @@ export function FacilitiesPolicyView({
                 value={wReason}
                 onChange={(e) => setWReason(e.target.value)}
                 placeholder="Escort or verification note"
-                className="w-full px-3 py-2 text-xs border border-[#D1D5DB] rounded-md"
+                className="w-full px-3 py-2 text-xs text-white bg-[#111218] border border-white/15 rounded-lg placeholder:text-[#71717A]"
               />
             </div>
             <button
               type="submit"
-              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-[#13294B] rounded-md hover:bg-[#1B3A6B] whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-[#0099FF] rounded-lg hover:bg-[#0088EE] whitespace-nowrap transition-colors"
             >
               <Plus className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Add Watchlist Entry</span>
@@ -276,29 +276,29 @@ export function FacilitiesPolicyView({
           </form>
 
           {watchlist.length === 0 ? (
-            <div className="py-6 text-center text-xs text-[#6B7280] border-t border-[#E2E6EC]">
+            <div className="py-6 text-center text-xs text-[#71717A] border-t border-white/[0.08]">
               No watchlist screening alerts configured.
             </div>
           ) : (
-            <div className="border-t border-[#E2E6EC] divide-y divide-[#E2E6EC]">
+            <div className="border-t border-white/[0.08] divide-y divide-white/[0.06]">
               {watchlist.map((w) => (
                 <div
                   key={w.id}
                   className="py-3 flex flex-wrap items-center justify-between gap-3 text-xs"
                 >
                   <div>
-                    <div className="font-medium text-[#111827]">
+                    <div className="font-medium text-white">
                       {w.fullName}
                       {w.organization ? ` (${w.organization})` : ''}
                     </div>
-                    <div className="text-[#6B7280]">
+                    <div className="text-[#71717A]">
                       {w.reason} · Added by {w.addedBy}
                     </div>
                   </div>
                   <button
                     type="button"
                     onClick={() => void onRemoveWatchlist(w.id)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium text-[#B91C1C] border border-[#FECACA] rounded hover:bg-[#FEF2F2]"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium text-[#FCA5A5] bg-rose-500/10 border border-rose-500/30 rounded-md hover:bg-rose-500/20"
                   >
                     <Trash2 className="w-3 h-3" aria-hidden="true" />
                     <span>Remove</span>
@@ -310,15 +310,15 @@ export function FacilitiesPolicyView({
         </div>
       </section>
 
-      <section className="bg-white border border-[#E2E6EC] rounded-lg overflow-hidden">
-        <div className="px-5 py-4 border-b border-[#E2E6EC] flex flex-wrap items-center justify-between gap-3">
+      <section className="framer-surface rounded-xl overflow-hidden">
+        <div className="px-5 py-4 border-b border-white/[0.08] flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-sm font-semibold text-[#111827]">
+            <h2 className="text-sm font-semibold text-white">
               Administrator Access Policy
             </h2>
-            <p className="text-xs text-[#6B7280] mt-0.5">
+            <p className="text-xs text-[#71717A] mt-0.5">
               Console administration is restricted exclusively to{' '}
-              <span className="font-mono text-[#111827]">rohitdurgale288@gmail.com</span>. All other
+              <span className="font-mono text-white">rohitdurgale288@gmail.com</span>. All other
               Google accounts are scoped to the Visitor Self-Service Portal.
             </p>
           </div>
@@ -326,11 +326,11 @@ export function FacilitiesPolicyView({
 
         <div className="p-5">
           {admins.length === 0 ? (
-            <p className="text-xs text-[#6B7280]">
-              Primary administrator <span className="font-mono text-[#111827]">rohitdurgale288@gmail.com</span> is active.
+            <p className="text-xs text-[#A1A1AA]">
+              Primary administrator <span className="font-mono text-white">rohitdurgale288@gmail.com</span> is active.
             </p>
           ) : (
-            <div className="divide-y divide-[#E2E6EC]">
+            <div className="divide-y divide-white/[0.06]">
               {admins
                 .filter((adm) => adm.email.toLowerCase() === 'rohitdurgale288@gmail.com')
                 .map((adm) => (
@@ -339,15 +339,15 @@ export function FacilitiesPolicyView({
                     className="py-3 flex flex-wrap items-center justify-between gap-3 text-xs"
                   >
                     <div>
-                      <div className="font-medium text-[#111827]">
-                        {adm.name} <span className="text-[#6B7280] font-normal">({adm.email})</span>
+                      <div className="font-medium text-white">
+                        {adm.name} <span className="text-[#71717A] font-normal">({adm.email})</span>
                       </div>
-                      <div className="text-[#6B7280]">
+                      <div className="text-[#71717A]">
                         {adm.role} · {adm.gateAssignment} · Last login:{' '}
                         {formatDateTimeShort(adm.lastLoginAt)}
                       </div>
                     </div>
-                    <span className="px-3 py-1 text-[11px] font-medium rounded border text-[#15803D] border-[#BBF7D0] bg-[#F0FDF4]">
+                    <span className="px-3 py-1 text-[11px] font-medium rounded-full border text-[#4ADE80] border-emerald-500/30 bg-emerald-500/10">
                       Exclusive Admin Active
                     </span>
                   </div>
@@ -358,11 +358,11 @@ export function FacilitiesPolicyView({
       </section>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <section className="bg-white border border-[#E2E6EC] rounded-lg p-5 space-y-4">
-          <h2 className="text-sm font-semibold text-[#111827]">Current Desk Assignment</h2>
+        <section className="framer-surface rounded-xl p-5 space-y-4">
+          <h2 className="text-sm font-semibold text-white">Current Desk Assignment</h2>
           <div className="space-y-3">
             <div>
-              <label htmlFor="op-name" className="block text-xs font-medium text-[#374151] mb-1">
+              <label htmlFor="op-name" className="block text-xs font-medium text-[#D4D4D8] mb-1">
                 Operator Name
               </label>
               <input
@@ -370,19 +370,19 @@ export function FacilitiesPolicyView({
                 type="text"
                 value={opName}
                 onChange={(e) => setOpName(e.target.value)}
-                className="w-full px-3 py-2 text-xs border border-[#D1D5DB] rounded-md"
+                className="w-full px-3 py-2 text-xs text-white bg-[#111218] border border-white/15 rounded-lg"
               />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label htmlFor="op-role" className="block text-xs font-medium text-[#374151] mb-1">
+                <label htmlFor="op-role" className="block text-xs font-medium text-[#D4D4D8] mb-1">
                   Role
                 </label>
                 <select
                   id="op-role"
                   value={opRole}
                   onChange={(e) => setOpRole(e.target.value)}
-                  className="w-full px-3 py-2 text-xs border border-[#D1D5DB] rounded-md bg-white"
+                  className="w-full px-3 py-2 text-xs text-white border border-white/15 rounded-lg bg-[#111218]"
                 >
                   {STAFF_ROLES.map((r) => (
                     <option key={r} value={r}>
@@ -392,7 +392,7 @@ export function FacilitiesPolicyView({
                 </select>
               </div>
               <div>
-                <label htmlFor="op-gate" className="block text-xs font-medium text-[#374151] mb-1">
+                <label htmlFor="op-gate" className="block text-xs font-medium text-[#D4D4D8] mb-1">
                   Gate Assignment
                 </label>
                 <input
@@ -400,24 +400,24 @@ export function FacilitiesPolicyView({
                   type="text"
                   value={opGate}
                   onChange={(e) => setOpGate(e.target.value)}
-                  className="w-full px-3 py-2 text-xs border border-[#D1D5DB] rounded-md"
+                  className="w-full px-3 py-2 text-xs text-white bg-[#111218] border border-white/15 rounded-lg"
                 />
               </div>
             </div>
             <button
               type="button"
               onClick={() => void onUpdateSessionMeta(opName, opRole, opGate)}
-              className="px-4 py-2 text-xs font-medium text-white bg-[#13294B] rounded-md hover:bg-[#1B3A6B]"
+              className="px-4 py-2 text-xs font-medium text-white bg-[#0099FF] rounded-lg hover:bg-[#0088EE] transition-colors"
             >
               Update Operator Profile
             </button>
           </div>
         </section>
 
-        <section className="bg-white border border-[#E2E6EC] rounded-lg p-5 flex flex-col justify-between gap-4">
+        <section className="framer-surface rounded-xl p-5 flex flex-col justify-between gap-4">
           <div className="space-y-1.5">
-            <h2 className="text-sm font-semibold text-[#111827]">Clear Stored Campus Records</h2>
-            <p className="text-xs text-[#6B7280] leading-relaxed">
+            <h2 className="text-sm font-semibold text-white">Clear Stored Campus Records</h2>
+            <p className="text-xs text-[#71717A] leading-relaxed">
               Permanently remove all visitor records, campus buildings, watchlist entries, and audit
               logs while keeping registered administrator accounts intact.
             </p>
@@ -428,7 +428,7 @@ export function FacilitiesPolicyView({
               <button
                 type="button"
                 onClick={() => setConfirmReset(true)}
-                className="px-4 py-2 text-xs font-medium text-[#B91C1C] bg-white border border-[#FECACA] rounded-md hover:bg-[#FEF2F2]"
+                className="px-4 py-2 text-xs font-medium text-[#FCA5A5] bg-rose-500/10 border border-rose-500/30 rounded-lg hover:bg-rose-500/20"
               >
                 Clear All Campus Records
               </button>
@@ -440,14 +440,14 @@ export function FacilitiesPolicyView({
                     setConfirmReset(false);
                     void onClearAllData();
                   }}
-                  className="px-4 py-2 text-xs font-medium text-white bg-[#B91C1C] rounded-md hover:bg-[#991B1B]"
+                  className="px-4 py-2 text-xs font-medium text-white bg-rose-600 rounded-lg hover:bg-rose-700"
                 >
                   Confirm Permanent Clear
                 </button>
                 <button
                   type="button"
                   onClick={() => setConfirmReset(false)}
-                  className="px-3.5 py-2 text-xs font-medium text-[#374151] bg-white border border-[#D1D5DB] rounded-md hover:bg-[#F9FAFB]"
+                  className="px-3.5 py-2 text-xs font-medium text-[#E4E4E7] bg-[#111218] border border-white/15 rounded-lg hover:bg-white/[0.08]"
                 >
                   Cancel
                 </button>

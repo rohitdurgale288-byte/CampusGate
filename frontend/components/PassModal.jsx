@@ -41,7 +41,7 @@ export function PassModal({ visitor, building, onClose }) {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.16 }}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs"
           role="dialog"
           aria-modal="true"
           aria-labelledby="pass-modal-title"
@@ -51,16 +51,16 @@ export function PassModal({ visitor, building, onClose }) {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.97, y: 6 }}
             transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-            className="bg-white border border-[#E2E6EC] rounded-lg max-w-md w-full overflow-hidden shadow-lg"
+            className="bg-[#0A0A0D] border border-white/[0.12] rounded-xl max-w-md w-full overflow-hidden shadow-2xl"
           >
-            <div className="no-print px-5 py-3.5 border-b border-[#E2E6EC] flex items-center justify-between">
-              <h2 id="pass-modal-title" className="text-sm font-semibold text-[#111827]">
+            <div className="no-print px-5 py-3.5 border-b border-white/[0.08] flex items-center justify-between">
+              <h2 id="pass-modal-title" className="text-sm font-semibold text-white">
                 Campus Visitor Credential
               </h2>
               <button
                 type="button"
                 onClick={onClose}
-                className="p-1 text-[#6B7280] hover:text-[#111827] rounded-md"
+                className="p-1 text-[#71717A] hover:text-white rounded-md transition-colors"
                 aria-label="Close pass modal"
               >
                 <X className="w-4 h-4" />
@@ -68,7 +68,8 @@ export function PassModal({ visitor, building, onClose }) {
             </div>
 
             <div className="p-5">
-              <div className="print-pass-sheet border border-[#E2E6EC] rounded-md overflow-hidden bg-white">
+              {/* Keep printable badge sheet white so physical badges & QR scan cleanly */}
+              <div className="print-pass-sheet border border-[#E2E6EC] rounded-lg overflow-hidden bg-white">
                 <div className="bg-[#13294B] text-white px-4 py-3 flex items-center justify-between">
                   <div>
                     <div className="text-xs font-semibold tracking-wide">CAMPUS VISITOR PASS</div>
@@ -91,7 +92,7 @@ export function PassModal({ visitor, building, onClose }) {
                         {visitor.organization || 'Independent Guest'} · {visitor.purpose}
                       </div>
                     </div>
-                    <StatusIndicator status={visitor.status} />
+                    <StatusIndicator status={visitor.status} lightSurface />
                   </div>
 
                   <div className="grid grid-cols-2 gap-3 text-xs border-t border-b border-[#E2E6EC] py-3">
@@ -152,11 +153,11 @@ export function PassModal({ visitor, building, onClose }) {
               </div>
             </div>
 
-            <div className="no-print px-5 py-3.5 border-t border-[#E2E6EC] bg-[#F9FAFB] flex items-center justify-end gap-2.5">
+            <div className="no-print px-5 py-3.5 border-t border-white/[0.08] bg-[#070709] flex items-center justify-end gap-2.5">
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#374151] bg-white border border-[#D1D5DB] rounded-md hover:bg-[#F3F4F6] transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#E4E4E7] bg-[#111218] border border-white/15 rounded-lg hover:bg-white/[0.08] transition-colors"
               >
                 <Printer className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Print Pass</span>
@@ -165,7 +166,7 @@ export function PassModal({ visitor, building, onClose }) {
                 type="button"
                 disabled={downloading}
                 onClick={() => void handleDownloadPdf()}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium text-white bg-[#13294B] rounded-md hover:bg-[#1B3A6B] disabled:opacity-60 transition-colors"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium text-white bg-[#0099FF] rounded-lg hover:bg-[#0088EE] shadow-[0_0_20px_rgba(0,153,255,0.28)] disabled:opacity-60 transition-all"
               >
                 {downloading ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />

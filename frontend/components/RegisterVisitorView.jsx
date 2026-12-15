@@ -121,12 +121,12 @@ export function RegisterVisitorView({ buildings, watchlist, onCreateVisitor }) {
   };
 
   return (
-    <section className="bg-white border border-[#E2E6EC] rounded-lg overflow-hidden max-w-4xl">
-      <div className="px-6 py-4 border-b border-[#E2E6EC]">
-        <h2 className="text-base font-semibold text-[#111827]">
+    <section className="framer-surface rounded-xl overflow-hidden max-w-4xl">
+      <div className="px-6 py-4 border-b border-white/[0.08]">
+        <h2 className="text-base font-semibold text-white">
           Register or Check In Visitor
         </h2>
-        <p className="text-xs text-[#6B7280] mt-0.5">
+        <p className="text-xs text-[#71717A] mt-0.5">
           Issue an immediate campus badge, pre-register an expected arrival, or route to host approval.
         </p>
       </div>
@@ -135,7 +135,7 @@ export function RegisterVisitorView({ buildings, watchlist, onCreateVisitor }) {
         {watchlistMatch && (
           <div
             role="alert"
-            className="p-3.5 rounded-md border border-[#FECACA] bg-[#FEF2F2] text-xs text-[#991B1B] space-y-1"
+            className="p-3.5 rounded-lg border border-rose-500/30 bg-rose-500/10 text-xs text-[#FCA5A5] space-y-1"
           >
             <div className="flex items-center gap-1.5 font-semibold">
               <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -148,7 +148,7 @@ export function RegisterVisitorView({ buildings, watchlist, onCreateVisitor }) {
         {submitError && (
           <div
             role="alert"
-            className="p-3 rounded-md border border-[#FECACA] bg-[#FEF2F2] text-xs text-[#991B1B]"
+            className="p-3 rounded-lg border border-rose-500/30 bg-rose-500/10 text-xs text-[#FCA5A5]"
           >
             {submitError}
           </div>
@@ -156,8 +156,8 @@ export function RegisterVisitorView({ buildings, watchlist, onCreateVisitor }) {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label htmlFor="reg-name" className="block text-xs font-medium text-[#374151] mb-1">
-              Visitor Full Name <span className="text-[#B91C1C]">*</span>
+            <label htmlFor="reg-name" className="block text-xs font-medium text-[#D4D4D8] mb-1">
+              Visitor Full Name <span className="text-[#F87171]">*</span>
             </label>
             <input
               id="reg-name"
@@ -165,13 +165,13 @@ export function RegisterVisitorView({ buildings, watchlist, onCreateVisitor }) {
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               placeholder="Full legal name"
-              className="w-full px-3 py-2 text-sm border border-[#D1D5DB] rounded-md"
+              className="w-full px-3 py-2 text-sm text-white bg-[#111218] border border-white/15 rounded-lg placeholder:text-[#71717A]"
             />
-            {errors.fullName && <p className="text-xs text-[#B91C1C] mt-1">{errors.fullName}</p>}
+            {errors.fullName && <p className="text-xs text-[#F87171] mt-1">{errors.fullName}</p>}
           </div>
 
           <div>
-            <label htmlFor="reg-org" className="block text-xs font-medium text-[#374151] mb-1">
+            <label htmlFor="reg-org" className="block text-xs font-medium text-[#D4D4D8] mb-1">
               Organization or Company
             </label>
             <input
@@ -180,12 +180,12 @@ export function RegisterVisitorView({ buildings, watchlist, onCreateVisitor }) {
               value={organization}
               onChange={(e) => setOrganization(e.target.value)}
               placeholder="Company, agency, or university"
-              className="w-full px-3 py-2 text-sm border border-[#D1D5DB] rounded-md"
+              className="w-full px-3 py-2 text-sm text-white bg-[#111218] border border-white/15 rounded-lg placeholder:text-[#71717A]"
             />
           </div>
 
           <div>
-            <label htmlFor="reg-email" className="block text-xs font-medium text-[#374151] mb-1">
+            <label htmlFor="reg-email" className="block text-xs font-medium text-[#D4D4D8] mb-1">
               Email Address
             </label>
             <input
@@ -194,12 +194,12 @@ export function RegisterVisitorView({ buildings, watchlist, onCreateVisitor }) {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="visitor@organization.com"
-              className="w-full px-3 py-2 text-sm border border-[#D1D5DB] rounded-md"
+              className="w-full px-3 py-2 text-sm text-white bg-[#111218] border border-white/15 rounded-lg placeholder:text-[#71717A]"
             />
           </div>
 
           <div>
-            <label htmlFor="reg-phone" className="block text-xs font-medium text-[#374151] mb-1">
+            <label htmlFor="reg-phone" className="block text-xs font-medium text-[#D4D4D8] mb-1">
               Mobile Phone
             </label>
             <input
@@ -208,20 +208,20 @@ export function RegisterVisitorView({ buildings, watchlist, onCreateVisitor }) {
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="(000) 000-0000"
-              className="w-full px-3 py-2 text-sm border border-[#D1D5DB] rounded-md"
+              className="w-full px-3 py-2 text-sm text-white bg-[#111218] border border-white/15 rounded-lg placeholder:text-[#71717A]"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label htmlFor="reg-id-type" className="block text-xs font-medium text-[#374151] mb-1">
+              <label htmlFor="reg-id-type" className="block text-xs font-medium text-[#D4D4D8] mb-1">
                 Photo ID Type
               </label>
               <select
                 id="reg-id-type"
                 value={idType}
                 onChange={(e) => setIdType(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-[#D1D5DB] rounded-md bg-white"
+                className="w-full px-3 py-2 text-sm text-white border border-white/15 rounded-lg bg-[#111218]"
               >
                 {ID_TYPES.map((t) => (
                   <option key={t} value={t}>
@@ -231,7 +231,7 @@ export function RegisterVisitorView({ buildings, watchlist, onCreateVisitor }) {
               </select>
             </div>
             <div>
-              <label htmlFor="reg-id-last4" className="block text-xs font-medium text-[#374151] mb-1">
+              <label htmlFor="reg-id-last4" className="block text-xs font-medium text-[#D4D4D8] mb-1">
                 ID Last 4 Digits
               </label>
               <input
@@ -241,14 +241,14 @@ export function RegisterVisitorView({ buildings, watchlist, onCreateVisitor }) {
                 value={idLast4}
                 onChange={(e) => setIdLast4(e.target.value)}
                 placeholder="0000"
-                className="w-full px-3 py-2 text-sm font-mono tabular-nums border border-[#D1D5DB] rounded-md"
+                className="w-full px-3 py-2 text-sm font-mono tabular-nums text-white bg-[#111218] border border-white/15 rounded-lg placeholder:text-[#71717A]"
               />
-              {errors.idLast4 && <p className="text-xs text-[#B91C1C] mt-1">{errors.idLast4}</p>}
+              {errors.idLast4 && <p className="text-xs text-[#F87171] mt-1">{errors.idLast4}</p>}
             </div>
           </div>
 
           <div>
-            <label htmlFor="reg-plate" className="block text-xs font-medium text-[#374151] mb-1">
+            <label htmlFor="reg-plate" className="block text-xs font-medium text-[#D4D4D8] mb-1">
               Vehicle License Plate
             </label>
             <input
@@ -257,23 +257,23 @@ export function RegisterVisitorView({ buildings, watchlist, onCreateVisitor }) {
               value={vehiclePlate}
               onChange={(e) => setVehiclePlate(e.target.value)}
               placeholder="Optional plate number"
-              className="w-full px-3 py-2 text-sm font-mono uppercase border border-[#D1D5DB] rounded-md"
+              className="w-full px-3 py-2 text-sm font-mono uppercase text-white bg-[#111218] border border-white/15 rounded-lg placeholder:text-[#71717A]"
             />
           </div>
         </div>
 
-        <hr className="border-[#E2E6EC]" />
+        <hr className="border-white/[0.08]" />
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label htmlFor="reg-purpose" className="block text-xs font-medium text-[#374151] mb-1">
+            <label htmlFor="reg-purpose" className="block text-xs font-medium text-[#D4D4D8] mb-1">
               Visit Purpose
             </label>
             <select
               id="reg-purpose"
               value={purpose}
               onChange={(e) => setPurpose(e.target.value)}
-              className="w-full px-3 py-2 text-sm border border-[#D1D5DB] rounded-md bg-white"
+              className="w-full px-3 py-2 text-sm text-white border border-white/15 rounded-lg bg-[#111218]"
             >
               {PURPOSES.map((p) => (
                 <option key={p} value={p}>
@@ -284,8 +284,8 @@ export function RegisterVisitorView({ buildings, watchlist, onCreateVisitor }) {
           </div>
 
           <div>
-            <label htmlFor="reg-host" className="block text-xs font-medium text-[#374151] mb-1">
-              Campus Host <span className="text-[#B91C1C]">*</span>
+            <label htmlFor="reg-host" className="block text-xs font-medium text-[#D4D4D8] mb-1">
+              Campus Host <span className="text-[#F87171]">*</span>
             </label>
             <input
               id="reg-host"
@@ -293,14 +293,14 @@ export function RegisterVisitorView({ buildings, watchlist, onCreateVisitor }) {
               value={hostName}
               onChange={(e) => setHostName(e.target.value)}
               placeholder="Faculty or staff host name"
-              className="w-full px-3 py-2 text-sm border border-[#D1D5DB] rounded-md"
+              className="w-full px-3 py-2 text-sm text-white bg-[#111218] border border-white/15 rounded-lg placeholder:text-[#71717A]"
             />
-            {errors.hostName && <p className="text-xs text-[#B91C1C] mt-1">{errors.hostName}</p>}
+            {errors.hostName && <p className="text-xs text-[#F87171] mt-1">{errors.hostName}</p>}
           </div>
 
           <div>
-            <label htmlFor="reg-dept" className="block text-xs font-medium text-[#374151] mb-1">
-              Host Department <span className="text-[#B91C1C]">*</span>
+            <label htmlFor="reg-dept" className="block text-xs font-medium text-[#D4D4D8] mb-1">
+              Host Department <span className="text-[#F87171]">*</span>
             </label>
             <input
               id="reg-dept"
@@ -308,15 +308,15 @@ export function RegisterVisitorView({ buildings, watchlist, onCreateVisitor }) {
               value={hostDepartment}
               onChange={(e) => setHostDepartment(e.target.value)}
               placeholder="Department or administrative unit"
-              className="w-full px-3 py-2 text-sm border border-[#D1D5DB] rounded-md"
+              className="w-full px-3 py-2 text-sm text-white bg-[#111218] border border-white/15 rounded-lg placeholder:text-[#71717A]"
             />
             {errors.hostDepartment && (
-              <p className="text-xs text-[#B91C1C] mt-1">{errors.hostDepartment}</p>
+              <p className="text-xs text-[#F87171] mt-1">{errors.hostDepartment}</p>
             )}
           </div>
 
           <div>
-            <label htmlFor="reg-host-email" className="block text-xs font-medium text-[#374151] mb-1">
+            <label htmlFor="reg-host-email" className="block text-xs font-medium text-[#D4D4D8] mb-1">
               Host Email
             </label>
             <input
@@ -325,15 +325,15 @@ export function RegisterVisitorView({ buildings, watchlist, onCreateVisitor }) {
               value={hostEmail}
               onChange={(e) => setHostEmail(e.target.value)}
               placeholder="host@institution.edu"
-              className="w-full px-3 py-2 text-sm border border-[#D1D5DB] rounded-md"
+              className="w-full px-3 py-2 text-sm text-white bg-[#111218] border border-white/15 rounded-lg placeholder:text-[#71717A]"
             />
           </div>
 
           <div>
             {activeBuildings.length > 0 ? (
               <>
-                <label htmlFor="reg-bldg" className="block text-xs font-medium text-[#374151] mb-1">
-                  Destination Building <span className="text-[#B91C1C]">*</span>
+                <label htmlFor="reg-bldg" className="block text-xs font-medium text-[#D4D4D8] mb-1">
+                  Destination Building <span className="text-[#F87171]">*</span>
                 </label>
                 <select
                   id="reg-bldg"
@@ -344,7 +344,7 @@ export function RegisterVisitorView({ buildings, watchlist, onCreateVisitor }) {
                     const b = activeBuildings.find((item) => item.id === nextId);
                     if (b) setGateName(b.gateName);
                   }}
-                  className="w-full px-3 py-2 text-sm border border-[#D1D5DB] rounded-md bg-white"
+                  className="w-full px-3 py-2 text-sm text-white border border-white/15 rounded-lg bg-[#111218]"
                 >
                   {activeBuildings.map((b) => (
                     <option key={b.id} value={b.id}>
@@ -357,9 +357,9 @@ export function RegisterVisitorView({ buildings, watchlist, onCreateVisitor }) {
               <>
                 <label
                   htmlFor="reg-custom-bldg"
-                  className="block text-xs font-medium text-[#374151] mb-1"
+                  className="block text-xs font-medium text-[#D4D4D8] mb-1"
                 >
-                  Destination Building <span className="text-[#B91C1C]">*</span>
+                  Destination Building <span className="text-[#F87171]">*</span>
                 </label>
                 <input
                   id="reg-custom-bldg"
@@ -367,18 +367,18 @@ export function RegisterVisitorView({ buildings, watchlist, onCreateVisitor }) {
                   value={customBuildingName}
                   onChange={(e) => setCustomBuildingName(e.target.value)}
                   placeholder="Enter building name (auto-saved to directory)"
-                  className="w-full px-3 py-2 text-sm border border-[#D1D5DB] rounded-md"
+                  className="w-full px-3 py-2 text-sm text-white bg-[#111218] border border-white/15 rounded-lg placeholder:text-[#71717A]"
                 />
               </>
             )}
             {errors.buildingId && (
-              <p className="text-xs text-[#B91C1C] mt-1">{errors.buildingId}</p>
+              <p className="text-xs text-[#F87171] mt-1">{errors.buildingId}</p>
             )}
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label htmlFor="reg-room" className="block text-xs font-medium text-[#374151] mb-1">
+              <label htmlFor="reg-room" className="block text-xs font-medium text-[#D4D4D8] mb-1">
                 Room or Area
               </label>
               <input
@@ -387,11 +387,11 @@ export function RegisterVisitorView({ buildings, watchlist, onCreateVisitor }) {
                 value={roomOrArea}
                 onChange={(e) => setRoomOrArea(e.target.value)}
                 placeholder="Room or floor"
-                className="w-full px-3 py-2 text-sm border border-[#D1D5DB] rounded-md"
+                className="w-full px-3 py-2 text-sm text-white bg-[#111218] border border-white/15 rounded-lg placeholder:text-[#71717A]"
               />
             </div>
             <div>
-              <label htmlFor="reg-gate" className="block text-xs font-medium text-[#374151] mb-1">
+              <label htmlFor="reg-gate" className="block text-xs font-medium text-[#D4D4D8] mb-1">
                 Entry Gate
               </label>
               <input
@@ -400,8 +400,8 @@ export function RegisterVisitorView({ buildings, watchlist, onCreateVisitor }) {
                 value={selectedBuilding?.gateName ?? gateName}
                 onChange={(e) => setGateName(e.target.value)}
                 readOnly={Boolean(selectedBuilding)}
-                className={`w-full px-3 py-2 text-sm border border-[#D1D5DB] rounded-md ${
-                  selectedBuilding ? 'bg-[#F8FAFC] text-[#4B5563]' : 'bg-white'
+                className={`w-full px-3 py-2 text-sm border border-white/15 rounded-lg ${
+                  selectedBuilding ? 'bg-[#090A0E] text-[#A1A1AA]' : 'bg-[#111218] text-white'
                 }`}
               />
             </div>
@@ -409,7 +409,7 @@ export function RegisterVisitorView({ buildings, watchlist, onCreateVisitor }) {
 
           <div className="grid grid-cols-3 gap-3 md:col-span-2">
             <div>
-              <label htmlFor="reg-date" className="block text-xs font-medium text-[#374151] mb-1">
+              <label htmlFor="reg-date" className="block text-xs font-medium text-[#D4D4D8] mb-1">
                 Scheduled Date
               </label>
               <input
@@ -417,11 +417,11 @@ export function RegisterVisitorView({ buildings, watchlist, onCreateVisitor }) {
                 type="date"
                 value={scheduledDate}
                 onChange={(e) => setScheduledDate(e.target.value)}
-                className="w-full px-3 py-2 text-xs font-mono tabular-nums border border-[#D1D5DB] rounded-md"
+                className="w-full px-3 py-2 text-xs font-mono tabular-nums text-white bg-[#111218] border border-white/15 rounded-lg"
               />
             </div>
             <div>
-              <label htmlFor="reg-time" className="block text-xs font-medium text-[#374151] mb-1">
+              <label htmlFor="reg-time" className="block text-xs font-medium text-[#D4D4D8] mb-1">
                 Arrival Time
               </label>
               <input
@@ -429,18 +429,18 @@ export function RegisterVisitorView({ buildings, watchlist, onCreateVisitor }) {
                 type="time"
                 value={scheduledStartTime}
                 onChange={(e) => setScheduledStartTime(e.target.value)}
-                className="w-full px-3 py-2 text-xs font-mono tabular-nums border border-[#D1D5DB] rounded-md"
+                className="w-full px-3 py-2 text-xs font-mono tabular-nums text-white bg-[#111218] border border-white/15 rounded-lg"
               />
             </div>
             <div>
-              <label htmlFor="reg-dur" className="block text-xs font-medium text-[#374151] mb-1">
+              <label htmlFor="reg-dur" className="block text-xs font-medium text-[#D4D4D8] mb-1">
                 Duration
               </label>
               <select
                 id="reg-dur"
                 value={expectedDurationHours}
                 onChange={(e) => setExpectedDurationHours(e.target.value)}
-                className="w-full px-3 py-2 text-xs font-mono tabular-nums border border-[#D1D5DB] rounded-md bg-white"
+                className="w-full px-3 py-2 text-xs font-mono tabular-nums text-white border border-white/15 rounded-lg bg-[#111218]"
               >
                 <option value="1">1 hour</option>
                 <option value="2">2 hours</option>
@@ -460,15 +460,15 @@ export function RegisterVisitorView({ buildings, watchlist, onCreateVisitor }) {
               (selectedBuilding ? selectedBuilding.accessTier !== 'Public Reception' : false)
             }
             onChange={(e) => setEscortRequired(e.target.checked)}
-            className="rounded border-[#D1D5DB]"
+            className="rounded border-white/25 bg-[#111218] accent-[#0099FF]"
           />
-          <label htmlFor="reg-escort" className="text-xs text-[#374151]">
+          <label htmlFor="reg-escort" className="text-xs text-[#D4D4D8]">
             Escort required while inside destination building
           </label>
         </div>
 
         <div>
-          <label htmlFor="reg-notes" className="block text-xs font-medium text-[#374151] mb-1">
+          <label htmlFor="reg-notes" className="block text-xs font-medium text-[#D4D4D8] mb-1">
             Security or Reception Notes
           </label>
           <textarea
@@ -477,12 +477,12 @@ export function RegisterVisitorView({ buildings, watchlist, onCreateVisitor }) {
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="Special access instructions, parking stall, or equipment list..."
-            className="w-full px-3 py-2 text-sm border border-[#D1D5DB] rounded-md"
+            className="w-full px-3 py-2 text-sm text-white bg-[#111218] border border-white/15 rounded-lg placeholder:text-[#71717A]"
           />
         </div>
 
-        <div className="pt-4 border-t border-[#E2E6EC] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-1 p-1 bg-[#F3F4F6] rounded-md">
+        <div className="pt-4 border-t border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-1 p-1 bg-[#111218] border border-white/[0.06] rounded-lg">
             {[
               { key: 'check_in_now', label: 'Check In Now' },
               { key: 'pre_register', label: 'Pre-Register' },
@@ -492,10 +492,10 @@ export function RegisterVisitorView({ buildings, watchlist, onCreateVisitor }) {
                 key={opt.key}
                 type="button"
                 onClick={() => setMode(opt.key)}
-                className={`px-3 py-1.5 text-xs font-medium rounded transition-colors whitespace-nowrap ${
+                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
                   mode === opt.key
-                    ? 'bg-white text-[#111827] shadow-xs'
-                    : 'text-[#6B7280] hover:text-[#111827]'
+                    ? 'bg-[#0099FF]/20 text-white border border-[#0099FF]/35'
+                    : 'text-[#71717A] border border-transparent hover:text-white'
                 }`}
               >
                 {opt.label}
@@ -506,7 +506,7 @@ export function RegisterVisitorView({ buildings, watchlist, onCreateVisitor }) {
           <button
             type="submit"
             disabled={submitting}
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs font-medium text-white bg-[#13294B] rounded-md hover:bg-[#1B3A6B] disabled:opacity-60 whitespace-nowrap"
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs font-medium text-white bg-[#0099FF] rounded-lg hover:bg-[#0088EE] shadow-[0_0_20px_rgba(0,153,255,0.28)] disabled:opacity-60 whitespace-nowrap transition-all"
           >
             {submitting && <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />}
             <span>

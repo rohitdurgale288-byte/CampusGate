@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { motion } from 'motion/react';
 import { ArrowRight, FileBadge2, LogIn, LogOut, QrCode, UserPlus } from 'lucide-react';
 import { formatDateTimeShort, getTodayDateString } from '../utils/dateHelpers.js';
 import { StatusIndicator } from './StatusIndicator.jsx';
@@ -38,60 +39,99 @@ export function OverviewView({
   return (
     <div className="space-y-6">
       <section aria-label="Campus status counts" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white border border-[#E2E6EC] rounded-lg p-5">
-          <div className="text-xs font-medium text-[#6B7280]">Currently On Campus</div>
-          <div className="mt-1.5 text-2xl font-semibold font-mono tabular-nums text-[#111827]">
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.22, delay: 0 }}
+          whileHover={{ y: -2 }}
+          className="framer-surface rounded-xl p-5 hover:border-white/[0.16] transition-colors"
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-medium text-[#A1A1AA]">Currently On Campus</span>
+            <span className="w-2 h-2 rounded-full bg-[#4ADE80] shadow-[0_0_8px_rgba(74,222,128,0.6)]" />
+          </div>
+          <div className="mt-1.5 text-2xl font-semibold font-mono tabular-nums text-white">
             {metrics.onCampus}
           </div>
-          <div className="mt-1 text-xs text-[#6B7280]">Active checked-in passes</div>
-        </div>
+          <div className="mt-1 text-xs text-[#71717A]">Active checked-in passes</div>
+        </motion.div>
 
-        <div className="bg-white border border-[#E2E6EC] rounded-lg p-5">
-          <div className="text-xs font-medium text-[#6B7280]">Expected Today</div>
-          <div className="mt-1.5 text-2xl font-semibold font-mono tabular-nums text-[#111827]">
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.22, delay: 0.05 }}
+          whileHover={{ y: -2 }}
+          className="framer-surface rounded-xl p-5 hover:border-white/[0.16] transition-colors"
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-medium text-[#A1A1AA]">Expected Today</span>
+            <span className="w-2 h-2 rounded-full bg-[#38BDF8]" />
+          </div>
+          <div className="mt-1.5 text-2xl font-semibold font-mono tabular-nums text-white">
             {metrics.expectedToday}
           </div>
-          <div className="mt-1 text-xs text-[#6B7280]">Approved arrivals for {today}</div>
-        </div>
+          <div className="mt-1 text-xs text-[#71717A]">Approved arrivals for {today}</div>
+        </motion.div>
 
-        <button
+        <motion.button
           type="button"
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.22, delay: 0.1 }}
+          whileHover={{ y: -2 }}
+          whileTap={{ scale: 0.99 }}
           onClick={() => onNavigate('/approvals')}
-          className="text-left bg-white border border-[#E2E6EC] rounded-lg p-5 hover:border-[#CBD5E1] transition-colors"
+          className="text-left framer-surface rounded-xl p-5 hover:border-[#0099FF]/50 transition-colors"
         >
-          <div className="text-xs font-medium text-[#6B7280]">Pending Approvals</div>
-          <div className="mt-1.5 text-2xl font-semibold font-mono tabular-nums text-[#111827]">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-medium text-[#A1A1AA]">Pending Approvals</span>
+            <span className="w-2 h-2 rounded-full bg-[#FBBF24]" />
+          </div>
+          <div className="mt-1.5 text-2xl font-semibold font-mono tabular-nums text-white">
             {metrics.pendingApproval}
           </div>
-          <div className="mt-1 text-xs text-[#13294B] inline-flex items-center gap-1">
+          <div className="mt-1 text-xs text-[#38BDF8] inline-flex items-center gap-1">
             <span>Review queue</span>
             <ArrowRight className="w-3 h-3" aria-hidden="true" />
           </div>
-        </button>
+        </motion.button>
 
-        <button
+        <motion.button
           type="button"
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.22, delay: 0.15 }}
+          whileHover={{ y: -2 }}
+          whileTap={{ scale: 0.99 }}
           onClick={() => onNavigate('/facilities')}
-          className="text-left bg-white border border-[#E2E6EC] rounded-lg p-5 hover:border-[#CBD5E1] transition-colors"
+          className="text-left framer-surface rounded-xl p-5 hover:border-[#0099FF]/50 transition-colors"
         >
-          <div className="text-xs font-medium text-[#6B7280]">Active Facilities</div>
-          <div className="mt-1.5 text-2xl font-semibold font-mono tabular-nums text-[#111827]">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-medium text-[#A1A1AA]">Active Facilities</span>
+            <span className="w-2 h-2 rounded-full bg-[#A78BFA]" />
+          </div>
+          <div className="mt-1.5 text-2xl font-semibold font-mono tabular-nums text-white">
             {metrics.activeBuildings}
           </div>
-          <div className="mt-1 text-xs text-[#13294B] inline-flex items-center gap-1">
+          <div className="mt-1 text-xs text-[#38BDF8] inline-flex items-center gap-1">
             <span>Manage access policy</span>
             <ArrowRight className="w-3 h-3" aria-hidden="true" />
           </div>
-        </button>
+        </motion.button>
       </section>
 
-      <section className="bg-white border border-[#E2E6EC] rounded-lg overflow-hidden">
-        <div className="px-5 py-4 border-b border-[#E2E6EC] flex flex-wrap items-center justify-between gap-3">
+      <motion.section
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.24, delay: 0.12 }}
+        className="framer-surface rounded-xl overflow-hidden"
+      >
+        <div className="px-5 py-4 border-b border-white/[0.08] flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-sm font-semibold text-[#111827]">
-              Active & Expected Visitors
+            <h2 className="text-sm font-semibold text-white">
+              Active &amp; Expected Visitors
             </h2>
-            <p className="text-xs text-[#6B7280] mt-0.5">
+            <p className="text-xs text-[#71717A] mt-0.5">
               Real-time check-in queue and visitors currently holding active passes.
             </p>
           </div>
@@ -99,22 +139,22 @@ export function OverviewView({
             <button
               type="button"
               onClick={() => onNavigate('/scanner')}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#374151] bg-white border border-[#D1D5DB] rounded-md hover:bg-[#F9FAFB] whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#E4E4E7] bg-[#111218] border border-white/15 rounded-lg hover:bg-white/[0.07] whitespace-nowrap transition-colors"
             >
-              <QrCode className="w-3.5 h-3.5" aria-hidden="true" />
+              <QrCode className="w-3.5 h-3.5 text-[#38BDF8]" aria-hidden="true" />
               <span>Scan Pass</span>
             </button>
             <button
               type="button"
               onClick={() => onNavigate('/visitors')}
-              className="px-3 py-1.5 text-xs font-medium text-[#374151] bg-white border border-[#D1D5DB] rounded-md hover:bg-[#F9FAFB] whitespace-nowrap"
+              className="px-3 py-1.5 text-xs font-medium text-[#E4E4E7] bg-[#111218] border border-white/15 rounded-lg hover:bg-white/[0.07] whitespace-nowrap transition-colors"
             >
               View Full Log
             </button>
             <button
               type="button"
               onClick={() => onNavigate('/register')}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-[#13294B] rounded-md hover:bg-[#1B3A6B] whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-[#0099FF] rounded-lg hover:bg-[#0088EE] shadow-[0_0_20px_rgba(0,153,255,0.28)] whitespace-nowrap transition-all"
             >
               <UserPlus className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Register Visitor</span>
@@ -124,14 +164,14 @@ export function OverviewView({
 
         {activeRoster.length === 0 ? (
           <div className="px-6 py-12 text-center">
-            <p className="text-sm font-medium text-[#111827]">No active or expected visitors</p>
-            <p className="text-xs text-[#6B7280] mt-1">
+            <p className="text-sm font-medium text-white">No active or expected visitors</p>
+            <p className="text-xs text-[#71717A] mt-1">
               Register a walk-in visitor, approve a pending request, or pre-register an expected arrival.
             </p>
             <button
               type="button"
               onClick={() => onNavigate('/register')}
-              className="mt-4 inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-[#13294B] rounded-md hover:bg-[#1B3A6B]"
+              className="mt-4 inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-[#0099FF] rounded-lg hover:bg-[#0088EE] shadow-[0_0_20px_rgba(0,153,255,0.28)] transition-all"
             >
               <UserPlus className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Register First Visitor</span>
@@ -141,7 +181,7 @@ export function OverviewView({
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-[#E2E6EC] bg-[#FAFAFA] text-[11px] font-medium text-[#6B7280]">
+                <tr className="border-b border-white/[0.08] bg-white/[0.02] text-[11px] font-medium text-[#71717A]">
                   <th className="py-2.5 px-4 whitespace-nowrap">Pass ID</th>
                   <th className="py-2.5 px-4 whitespace-nowrap">Visitor</th>
                   <th className="py-2.5 px-4 whitespace-nowrap">Destination</th>
@@ -151,32 +191,32 @@ export function OverviewView({
                   <th className="py-2.5 px-4 text-right whitespace-nowrap">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E2E6EC] text-xs">
+              <tbody className="divide-y divide-white/[0.06] text-xs">
                 {activeRoster.map((v) => {
                   const bldg = buildingMap.get(v.buildingId);
                   return (
                     <tr
                       key={v.id}
                       onClick={() => onSelectVisitor(v)}
-                      className="hover:bg-[#F9FAFB] cursor-pointer transition-colors"
+                      className="hover:bg-white/[0.03] cursor-pointer transition-colors"
                     >
-                      <td className="py-2.5 px-4 font-mono tabular-nums text-[#111827] whitespace-nowrap">
+                      <td className="py-2.5 px-4 font-mono tabular-nums text-[#38BDF8] whitespace-nowrap">
                         {v.passCode}
                       </td>
                       <td className="py-2.5 px-4">
-                        <div className="font-medium text-[#111827]">{v.fullName}</div>
-                        <div className="text-[11px] text-[#6B7280]">
+                        <div className="font-medium text-white">{v.fullName}</div>
+                        <div className="text-[11px] text-[#71717A]">
                           {v.organization || v.purpose}
                         </div>
                       </td>
-                      <td className="py-2.5 px-4 text-[#374151]">
+                      <td className="py-2.5 px-4 text-[#D4D4D8]">
                         {bldg ? `${bldg.code} · ${bldg.name}` : v.buildingNameFallback || v.buildingId}
                       </td>
-                      <td className="py-2.5 px-4 text-[#374151]">
+                      <td className="py-2.5 px-4 text-[#D4D4D8]">
                         <div>{v.hostName}</div>
-                        <div className="text-[11px] text-[#6B7280]">{v.hostDepartment}</div>
+                        <div className="text-[11px] text-[#71717A]">{v.hostDepartment}</div>
                       </td>
-                      <td className="py-2.5 px-4 font-mono tabular-nums text-[#4B5563] whitespace-nowrap">
+                      <td className="py-2.5 px-4 font-mono tabular-nums text-[#A1A1AA] whitespace-nowrap">
                         {v.scheduledStartTime}
                       </td>
                       <td className="py-2.5 px-4 whitespace-nowrap">
@@ -190,7 +230,7 @@ export function OverviewView({
                           <button
                             type="button"
                             onClick={() => onOpenPass(v)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium text-[#374151] bg-white border border-[#D1D5DB] rounded hover:bg-[#F3F4F6]"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium text-[#E4E4E7] bg-[#111218] border border-white/15 rounded-md hover:bg-white/[0.08]"
                             title="View PDF Pass"
                           >
                             <FileBadge2 className="w-3 h-3" aria-hidden="true" />
@@ -200,7 +240,7 @@ export function OverviewView({
                             <button
                               type="button"
                               onClick={() => onCheckIn(v.id)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium text-white bg-[#13294B] rounded hover:bg-[#1B3A6B]"
+                              className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium text-white bg-[#0099FF] rounded-md hover:bg-[#0088EE]"
                             >
                               <LogIn className="w-3 h-3" aria-hidden="true" />
                               <span>Check In</span>
@@ -209,7 +249,7 @@ export function OverviewView({
                             <button
                               type="button"
                               onClick={() => onCheckOut(v.id)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium text-[#111827] bg-white border border-[#D1D5DB] rounded hover:bg-[#F3F4F6]"
+                              className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium text-white bg-[#181920] border border-white/15 rounded-md hover:bg-white/[0.08]"
                             >
                               <LogOut className="w-3 h-3" aria-hidden="true" />
                               <span>Check Out</span>
@@ -224,39 +264,44 @@ export function OverviewView({
             </table>
           </div>
         )}
-      </section>
+      </motion.section>
 
-      <section className="bg-white border border-[#E2E6EC] rounded-lg overflow-hidden">
-        <div className="px-5 py-3.5 border-b border-[#E2E6EC]">
-          <h2 className="text-sm font-semibold text-[#111827]">Recent Security & Reception Log</h2>
+      <motion.section
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.24, delay: 0.18 }}
+        className="framer-surface rounded-xl overflow-hidden"
+      >
+        <div className="px-5 py-3.5 border-b border-white/[0.08]">
+          <h2 className="text-sm font-semibold text-white">Recent Security &amp; Reception Log</h2>
         </div>
 
         {auditLog.length === 0 ? (
-          <div className="px-6 py-8 text-center text-xs text-[#6B7280]">
+          <div className="px-6 py-8 text-center text-xs text-[#71717A]">
             No activity recorded yet. Visitor check-ins, approvals, and facility updates will appear here.
           </div>
         ) : (
-          <div className="divide-y divide-[#E2E6EC]">
+          <div className="divide-y divide-white/[0.06]">
             {auditLog.slice(0, 8).map((ev) => (
               <div
                 key={ev.id}
-                className="px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
+                className="px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs hover:bg-white/[0.02] transition-colors"
               >
                 <div className="min-w-0">
-                  <span className="font-medium text-[#111827]">{ev.action}</span>
-                  <span className="text-[#9CA3AF] mx-1.5" aria-hidden="true">·</span>
-                  <span className="text-[#111827]">{ev.visitorName}</span>
-                  <span className="text-[#9CA3AF] mx-1.5" aria-hidden="true">—</span>
-                  <span className="text-[#6B7280]">{ev.details}</span>
+                  <span className="font-medium text-white">{ev.action}</span>
+                  <span className="text-[#52525B] mx-1.5" aria-hidden="true">·</span>
+                  <span className="text-[#E4E4E7]">{ev.visitorName}</span>
+                  <span className="text-[#52525B] mx-1.5" aria-hidden="true">—</span>
+                  <span className="text-[#A1A1AA]">{ev.details}</span>
                 </div>
-                <div className="text-[11px] text-[#6B7280] font-mono tabular-nums whitespace-nowrap shrink-0">
+                <div className="text-[11px] text-[#71717A] font-mono tabular-nums whitespace-nowrap shrink-0">
                   {ev.actor} · {formatDateTimeShort(ev.timestamp)}
                 </div>
               </div>
             ))}
           </div>
         )}
-      </section>
+      </motion.section>
     </div>
   );
 }
