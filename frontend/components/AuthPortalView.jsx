@@ -21,7 +21,6 @@ export function AuthPortalView({ hasAdmins, onAuthComplete }) {
     hasAdmins ? 'Front Desk Reception' : 'System Administrator'
   );
   const [regGate, setRegGate] = useState('Main Campus Gate');
-  const [regInviteCode, setRegInviteCode] = useState('');
 
   useEffect(() => {
     setError(null);
@@ -38,7 +37,6 @@ export function AuthPortalView({ hasAdmins, onAuthComplete }) {
       const targetMode = mode === 'visitor' ? 'visitor' : 'admin';
       const { session } = await apiClient.createGoogleSession({
         mode: targetMode,
-        inviteCode: isAdminRegisterFlow ? regInviteCode.trim() : undefined,
         role: isAdminRegisterFlow
           ? hasAdmins
             ? regRole
@@ -256,29 +254,9 @@ export function AuthPortalView({ hasAdmins, onAuthComplete }) {
                             className="mt-4 space-y-3.5"
                           >
                             <p className="text-xs text-[#6B7280]">
-                              {hasAdmins
-                                ? 'Authorized staff or invite-code holders can register an administrator Google account.'
-                                : 'Select your desk assignment and verify with Google to register the primary administrator.'}
+                              Exclusive administrator registration for authorized owner{' '}
+                              <span className="font-mono text-[#111827]">rohitdurgale288@gmail.com</span>.
                             </p>
-
-                            {hasAdmins && (
-                              <div>
-                                <label
-                                  htmlFor="adm-invite"
-                                  className="block text-xs font-medium text-[#374151] mb-1"
-                                >
-                                  Admin Invite Code (for invited staff)
-                                </label>
-                                <input
-                                  id="adm-invite"
-                                  type="text"
-                                  value={regInviteCode}
-                                  onChange={(e) => setRegInviteCode(e.target.value)}
-                                  placeholder="ADM-XXXXXX"
-                                  className="w-full px-3 py-2 text-sm font-mono uppercase border border-[#D1D5DB] rounded-md"
-                                />
-                              </div>
-                            )}
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                               <div>

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, Copy, Plus, RefreshCw, Trash2 } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
 import { formatDateTimeShort } from '../utils/dateHelpers.js';
 
 const ACCESS_TIERS = [
@@ -19,15 +19,11 @@ export function FacilitiesPolicyView({
   buildings,
   watchlist,
   admins,
-  adminInviteCode,
   session,
   onAddBuilding,
   onToggleBuilding,
   onAddWatchlist,
   onRemoveWatchlist,
-  onAuthorizeGoogleAdmin,
-  onToggleAdminGoogle,
-  onRotateInviteCode,
   onUpdateSessionMeta,
   onClearAllData,
 }) {
@@ -40,27 +36,14 @@ export function FacilitiesPolicyView({
   const [wOrg, setWOrg] = useState('');
   const [wReason, setWReason] = useState('');
 
-  const [authName, setAuthName] = useState('');
-  const [authEmail, setAuthEmail] = useState('');
-  const [authRole, setAuthRole] = useState('Campus Security');
-  const [authGate, setAuthGate] = useState('Main Campus Gate');
-
   const [opName, setOpName] = useState(session.name);
   const [opRole, setOpRole] = useState(
     session.role === 'Registered Visitor' ? 'Front Desk Reception' : session.role
   );
   const [opGate, setOpGate] = useState(session.gateAssignment);
 
-  const [copiedCode, setCopiedCode] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const [policyError, setPolicyError] = useState(null);
-
-  const handleCopyInvite = async () => {
-    if (!adminInviteCode) return;
-    await navigator.clipboard.writeText(adminInviteCode);
-    setCopiedCode(true);
-    window.setTimeout(() => setCopiedCode(false), 2000);
-  };
 
   const handleCreateBuilding = async (e) => {
     e.preventDefault();
@@ -101,22 +84,6 @@ export function FacilitiesPolicyView({
       setWReason('');
     } catch (err) {
       setPolicyError(err instanceof Error ? err.message : 'Unable to add watchlist entry.');
-    }
-  };
-
-  const handleAuthorizeAdmin = async (e) => {
-    e.preventDefault();
-    setPolicyError(null);
-    if (!authName.trim() || !authEmail.trim()) {
-      setPolicyError('Administrator name and email are required.');
-      return;
-    }
-    try {
-      await onAuthorizeGoogleAdmin(authName.trim(), authEmail.trim(), authRole, authGate.trim());
-      setAuthName('');
-      setAuthEmail('');
-    } catch (err) {
-      setPolicyError(err instanceof Error ? err.message : 'Unable to authorize administrator.');
     }
   };
 
@@ -347,137 +314,46 @@ export function FacilitiesPolicyView({
         <div className="px-5 py-4 border-b border-[#E2E6EC] flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-sm font-semibold text-[#111827]">
-              Administrator Accounts & Google Access
+              Administrator Access Policy
             </h2>
             <p className="text-xs text-[#6B7280] mt-0.5">
-              Share the Admin Invite Code only with staff authorized to register administrator accounts.
+              Console administration is restricted exclusively to{' '}
+              <span className="font-mono text-[#111827]">rohitdurgale288@gmail.com</span>. All other
+              Google accounts are scoped to the Visitor Self-Service Portal.
             </p>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="font-mono tabular-nums text-xs px-2.5 py-1 bg-[#F3F4F6] border border-[#E2E6EC] rounded">
-              {adminInviteCode}
-            </span>
-            <button
-              type="button"
-              onClick={() => void handleCopyInvite()}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-[#374151] bg-white border border-[#D1D5DB] rounded-md hover:bg-[#F9FAFB]"
-            >
-              {copiedCode ? (
-                <Check className="w-3.5 h-3.5 text-[#15803D]" aria-hidden="true" />
-              ) : (
-                <Copy className="w-3.5 h-3.5" aria-hidden="true" />
-              )}
-              <span>{copiedCode ? 'Copied' : 'Copy'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => void onRotateInviteCode()}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-[#374151] bg-white border border-[#D1D5DB] rounded-md hover:bg-[#F9FAFB]"
-            >
-              <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Rotate</span>
-            </button>
           </div>
         </div>
 
-        <div className="p-5 space-y-5">
-          <form
-            onSubmit={(e) => void handleAuthorizeAdmin(e)}
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end"
-          >
-            <div>
-              <label htmlFor="auth-adm-name" className="block text-xs font-medium text-[#374151] mb-1">
-                Staff Name
-              </label>
-              <input
-                id="auth-adm-name"
-                type="text"
-                value={authName}
-                onChange={(e) => setAuthName(e.target.value)}
-                placeholder="Staff member"
-                className="w-full px-3 py-2 text-xs border border-[#D1D5DB] rounded-md"
-              />
-            </div>
-            <div>
-              <label htmlFor="auth-adm-email" className="block text-xs font-medium text-[#374151] mb-1">
-                Google Account Email
-              </label>
-              <input
-                id="auth-adm-email"
-                type="email"
-                value={authEmail}
-                onChange={(e) => setAuthEmail(e.target.value)}
-                placeholder="staff@institution.edu"
-                className="w-full px-3 py-2 text-xs border border-[#D1D5DB] rounded-md"
-              />
-            </div>
-            <div>
-              <label htmlFor="auth-adm-role" className="block text-xs font-medium text-[#374151] mb-1">
-                Role
-              </label>
-              <select
-                id="auth-adm-role"
-                value={authRole}
-                onChange={(e) => setAuthRole(e.target.value)}
-                className="w-full px-3 py-2 text-xs border border-[#D1D5DB] rounded-md bg-white"
-              >
-                {STAFF_ROLES.map((r) => (
-                  <option key={r} value={r}>
-                    {r}
-                  </option>
+        <div className="p-5">
+          {admins.length === 0 ? (
+            <p className="text-xs text-[#6B7280]">
+              Primary administrator <span className="font-mono text-[#111827]">rohitdurgale288@gmail.com</span> is active.
+            </p>
+          ) : (
+            <div className="divide-y divide-[#E2E6EC]">
+              {admins
+                .filter((adm) => adm.email.toLowerCase() === 'rohitdurgale288@gmail.com')
+                .map((adm) => (
+                  <div
+                    key={adm.id}
+                    className="py-3 flex flex-wrap items-center justify-between gap-3 text-xs"
+                  >
+                    <div>
+                      <div className="font-medium text-[#111827]">
+                        {adm.name} <span className="text-[#6B7280] font-normal">({adm.email})</span>
+                      </div>
+                      <div className="text-[#6B7280]">
+                        {adm.role} · {adm.gateAssignment} · Last login:{' '}
+                        {formatDateTimeShort(adm.lastLoginAt)}
+                      </div>
+                    </div>
+                    <span className="px-3 py-1 text-[11px] font-medium rounded border text-[#15803D] border-[#BBF7D0] bg-[#F0FDF4]">
+                      Exclusive Admin Active
+                    </span>
+                  </div>
                 ))}
-              </select>
             </div>
-            <div>
-              <label htmlFor="auth-adm-gate" className="block text-xs font-medium text-[#374151] mb-1">
-                Gate
-              </label>
-              <input
-                id="auth-adm-gate"
-                type="text"
-                value={authGate}
-                onChange={(e) => setAuthGate(e.target.value)}
-                className="w-full px-3 py-2 text-xs border border-[#D1D5DB] rounded-md"
-              />
-            </div>
-            <button
-              type="submit"
-              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-[#13294B] rounded-md hover:bg-[#1B3A6B] whitespace-nowrap"
-            >
-              <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Authorize Google Admin</span>
-            </button>
-          </form>
-
-          <div className="border-t border-[#E2E6EC] divide-y divide-[#E2E6EC]">
-            {admins.map((adm) => (
-              <div
-                key={adm.id}
-                className="py-3 flex flex-wrap items-center justify-between gap-3 text-xs"
-              >
-                <div>
-                  <div className="font-medium text-[#111827]">
-                    {adm.name} <span className="text-[#6B7280] font-normal">({adm.email})</span>
-                  </div>
-                  <div className="text-[#6B7280]">
-                    {adm.role} · {adm.gateAssignment} · Last login:{' '}
-                    {formatDateTimeShort(adm.lastLoginAt)}
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => void onToggleAdminGoogle(adm.id)}
-                  className={`px-3 py-1 text-[11px] font-medium rounded border ${
-                    adm.googleEnabled
-                      ? 'text-[#15803D] border-[#BBF7D0] bg-[#F0FDF4]'
-                      : 'text-[#6B7280] border-[#D1D5DB] bg-[#F9FAFB]'
-                  }`}
-                >
-                  {adm.googleEnabled ? 'Google Sign-In Enabled' : 'Google Sign-In Disabled'}
-                </button>
-              </div>
-            ))}
-          </div>
+          )}
         </div>
       </section>
 

@@ -70,8 +70,10 @@ function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
-function getOwnerEmail() {
-  return (process.env.ADMIN_OWNER_EMAIL || 'durgalerohit6@gmail.com').trim().toLowerCase();
+const EXCLUSIVE_ADMIN_EMAIL = 'rohitdurgale288@gmail.com';
+
+function isAllowedAdminEmail(email) {
+  return String(email || '').trim().toLowerCase() === EXCLUSIVE_ADMIN_EMAIL;
 }
 
 async function resolveSessionForUser(decodedUser, portalMode) {
@@ -95,17 +97,29 @@ async function resolveSessionForUser(decodedUser, portalMode) {
     };
   }
 
-  const adminRecord = email ? await findAdminByEmail(email) : null;
-  if (adminRecord && adminRecord.googleEnabled) {
+  if (isAllowedAdminEmail(email)) {
+    const adminRecord = await findAdminByEmail(email);
+    if (adminRecord && !adminRecord.googleEnabled) {
+      return null;
+    }
+    const ensured =
+      adminRecord ||
+      (await createOrUpdateAdminOnLogin({
+        uid,
+        name: displayName,
+        email,
+        role: 'System Administrator',
+        gateAssignment: 'Main Campus Gate',
+      }));
     return {
       type: 'admin',
-      adminId: adminRecord.id,
+      adminId: ensured.id,
       uid,
-      name: adminRecord.name,
-      email: adminRecord.email,
+      name: ensured.name,
+      email: ensured.email,
       authProvider: 'google',
-      role: adminRecord.role,
-      gateAssignment: adminRecord.gateAssignment,
+      role: ensured.role,
+      gateAssignment: ensured.gateAssignment,
     };
   }
 
@@ -288,91 +302,57 @@ export function createBackendApp() {
         return;
       }
 
-      const existingAdmin = await findAdminByEmail(email);
-      if (existingAdmin) {
-        if (!existingAdmin.googleEnabled) {
-          res.status(403).json({
-            error:
-              'Google sign-in is disabled for this admin account. Contact your System Administrator.',
-          });
-          return;
-        }
-        const refreshed = await createOrUpdateAdminOnLogin({
-          uid,
-          name: existingAdmin.name,
-          email: existingAdmin.email,
-          role: existingAdmin.role,
-          gateAssignment: existingAdmin.gateAssignment,
-        });
-        res.json({
-          session: {
-            type: 'admin',
-            adminId: refreshed.id,
-            uid,
-            name: refreshed.name,
-            email: refreshed.email,
-            authProvider: 'google',
-            role: refreshed.role,
-            gateAssignment: refreshed.gateAssignment,
-          },
-        });
-        return;
-      }
-
-      const inviteCode = String(req.body?.inviteCode || '').trim().toUpperCase();
-      const requestedRole = VALID_ROLES.includes(req.body?.role)
-        ? req.body.role
-        : 'System Administrator';
-      const requestedGate =
-        String(req.body?.gateAssignment || '').trim() || 'Main Campus Gate';
-
-      const [adminCount, currentInviteCode] = await Promise.all([
-        countAdmins(),
-        getAdminInviteCode(),
-      ]);
-
-      const isBootstrap = adminCount === 0;
-      const isOwner = email === getOwnerEmail();
-
-      if (!isBootstrap && !isOwner && inviteCode !== currentInviteCode.toUpperCase()) {
+      if (!isAllowedAdminEmail(email)) {
         res.status(403).json({
           error:
-            'This Google account is not authorized as an administrator. Provide a valid Admin Invite Code or sign in as a Visitor.',
+            'Administrator access is restricted exclusively to rohitdurgale288@gmail.com. Please sign in as a Visitor.',
         });
         return;
       }
 
-      const assignedRole =
-        isBootstrap || isOwner ? 'System Administrator' : requestedRole;
+      const existingAdmin = await findAdminByEmail(email);
+      if (existingAdmin && !existingAdmin.googleEnabled) {
+        res.status(403).json({
+          error: 'Google sign-in is disabled for this admin account.',
+        });
+        return;
+      }
 
-      const createdAdmin = await createOrUpdateAdminOnLogin({
+      const requestedRole = VALID_ROLES.includes(req.body?.role)
+        ? req.body.role
+        : existingAdmin?.role || 'System Administrator';
+      const requestedGate =
+        String(req.body?.gateAssignment || '').trim() ||
+        existingAdmin?.gateAssignment ||
+        'Main Campus Gate';
+
+      const adminAccount = await createOrUpdateAdminOnLogin({
         uid,
-        name: displayName,
+        name: existingAdmin?.name || displayName,
         email,
-        role: assignedRole,
-        gateAssignment: requestedGate,
+        role: existingAdmin ? existingAdmin.role : requestedRole,
+        gateAssignment: existingAdmin ? existingAdmin.gateAssignment : requestedGate,
       });
 
-      await appendAuditEvent({
-        actor: createdAdmin.name,
-        action: 'Policy Updated',
-        visitorName: createdAdmin.email,
-        details:
-          isBootstrap || isOwner
-            ? 'System Administrator signed in via Google.'
-            : `Authorized administrator registered via Google Sign-In (${createdAdmin.role}).`,
-      });
+      if (!existingAdmin) {
+        await appendAuditEvent({
+          actor: adminAccount.name,
+          action: 'Policy Updated',
+          visitorName: adminAccount.email,
+          details: 'Primary System Administrator registered via Google Sign-In.',
+        });
+      }
 
       res.json({
         session: {
           type: 'admin',
-          adminId: createdAdmin.id,
+          adminId: adminAccount.id,
           uid,
-          name: createdAdmin.name,
-          email: createdAdmin.email,
+          name: adminAccount.name,
+          email: adminAccount.email,
           authProvider: 'google',
-          role: createdAdmin.role,
-          gateAssignment: createdAdmin.gateAssignment,
+          role: adminAccount.role,
+          gateAssignment: adminAccount.gateAssignment,
         },
       });
     } catch (error) {
@@ -395,9 +375,26 @@ export function createBackendApp() {
         return;
       }
       const email = (decoded.email || '').trim().toLowerCase();
-      const adminRecord = email ? await findAdminByEmail(email) : null;
-      if (!adminRecord || !adminRecord.googleEnabled) {
-        res.status(403).json({ error: 'Administrator access required.' });
+      if (!isAllowedAdminEmail(email)) {
+        res.status(403).json({
+          error: 'Administrator access is restricted exclusively to rohitdurgale288@gmail.com.',
+        });
+        return;
+      }
+      let adminRecord = await findAdminByEmail(email);
+      if (!adminRecord) {
+        const displayName =
+          (decoded.name && decoded.name.trim()) || email.split('@')[0];
+        adminRecord = await createOrUpdateAdminOnLogin({
+          uid: decoded.uid,
+          name: displayName,
+          email,
+          role: 'System Administrator',
+          gateAssignment: 'Main Campus Gate',
+        });
+      }
+      if (!adminRecord.googleEnabled) {
+        res.status(403).json({ error: 'Administrator access is disabled.' });
         return;
       }
       req.user = decoded;
@@ -446,8 +443,10 @@ export function createBackendApp() {
 
       const portalModeHeader = String(req.headers['x-portal-mode'] || '').trim().toLowerCase();
       const adminRecord =
-        portalModeHeader === 'visitor' || !email ? null : await findAdminByEmail(email);
-      const isAdmin = Boolean(adminRecord && adminRecord.googleEnabled);
+        portalModeHeader === 'visitor' || !isAllowedAdminEmail(email)
+          ? null
+          : await findAdminByEmail(email);
+      const isAdmin = Boolean(isAllowedAdminEmail(email) && adminRecord && adminRecord.googleEnabled);
 
       const rawPayload = req.body?.payload || {};
       const customBuildingName = String(req.body?.customBuildingName || '').trim();
@@ -820,6 +819,13 @@ export function createBackendApp() {
 
       if (!name || !isValidEmail(email)) {
         res.status(400).json({ error: 'Valid administrator name and email required.' });
+        return;
+      }
+
+      if (!isAllowedAdminEmail(email)) {
+        res.status(403).json({
+          error: 'Administrator access is restricted exclusively to rohitdurgale288@gmail.com.',
+        });
         return;
       }
 

@@ -240,14 +240,19 @@ export async function authFetch(input, init = {}, allowAnonymous = false) {
   }
 
   if (!getActiveGoogleClientId()) {
-    const { auth } = ensureFirebaseAuth();
-    await auth.authStateReady();
-    const user = auth.currentUser;
-    if (user) {
-      const token = await user.getIdToken();
-      headers.set('Authorization', `Bearer ${token}`);
-    } else if (!allowAnonymous) {
-      throw new Error('Authentication required. Please sign in with Google.');
+    const directFallback = readDirectSession();
+    if (directFallback?.accessToken) {
+      headers.set('Authorization', `Bearer ${directFallback.accessToken}`);
+    } else {
+      const { auth } = ensureFirebaseAuth();
+      await auth.authStateReady();
+      const user = auth.currentUser;
+      if (user) {
+        const token = await user.getIdToken();
+        headers.set('Authorization', `Bearer ${token}`);
+      } else if (!allowAnonymous) {
+        throw new Error('Authentication required. Please sign in with Google.');
+      }
     }
   } else {
     const sessionObj = readDirectSession();
