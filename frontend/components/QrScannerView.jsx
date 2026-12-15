@@ -17,6 +17,7 @@ import { formatDateShort, formatDateTimeShort } from '../utils/dateHelpers.js';
 import { StatusIndicator } from './StatusIndicator.jsx';
 
 const READER_ELEMENT_ID = 'campusgate-qr-reader';
+const FILE_READER_ELEMENT_ID = 'campusgate-qr-file-reader';
 
 export function QrScannerView({
   onCheckIn,
@@ -28,6 +29,8 @@ export function QrScannerView({
   const scannerRef = useRef(null);
   const fileInputRef = useRef(null);
 
+  const [cameras, setCameras] = useState([]);
+  const [selectedCameraId, setSelectedCameraId] = useState('');
   const [cameraActive, setCameraActive] = useState(false);
   const [cameraBusy, setCameraBusy] = useState(false);
   const [manualInput, setManualInput] = useState('');
@@ -60,46 +63,100 @@ export function QrScannerView({
     };
   }, [stopCamera]);
 
-  const verifyCode = useCallback(
-    async (rawText) => {
-      const trimmed = String(rawText || '').trim();
-      if (!trimmed) return;
-      setLookupError(null);
-      setLookingUp(true);
-      try {
-        const res = await apiClient.lookupPassByCode(trimmed);
-        setScannedResult(res);
-        setManualInput(res.visitor.passCode);
-      } catch (err) {
-        setScannedResult(null);
-        setLookupError(
-          err instanceof Error ? err.message : 'Unable to verify pass credential.'
-        );
-      } finally {
-        setLookingUp(false);
-      }
-    },
-    []
-  );
+  const verifyCode = useCallback(async (rawText) => {
+    const trimmed = String(rawText || '').trim();
+    if (!trimmed) return;
+    setLookupError(null);
+    setLookingUp(true);
+    try {
+      const res = await apiClient.lookupPassByCode(trimmed);
+      setScannedResult(res);
+      setManualInput(res.visitor.passCode);
+    } catch (err) {
+      setScannedResult(null);
+      setLookupError(
+        err instanceof Error ? err.message : 'Unable to verify pass credential.'
+      );
+    } finally {
+      setLookingUp(false);
+    }
+  }, []);
 
-  const startCamera = async () => {
+  const pickPreferredCamera = (deviceList) => {
+    if (!deviceList || deviceList.length === 0) return null;
+    if (selectedCameraId && deviceList.some((d) => d.id === selectedCameraId)) {
+      return selectedCameraId;
+    }
+    const backCam = deviceList.find((d) => /back|rear|environment/i.test(d.label || ''));
+    if (backCam) return backCam.id;
+    const builtInCam = deviceList.find((d) => !/iphone|continuity|virtual|obs/i.test(d.label || ''));
+    return (builtInCam || deviceList[0]).id;
+  };
+
+  const startCamera = async (overrideCameraId) => {
     setLookupError(null);
     setCameraBusy(true);
     try {
       await stopCamera();
-      const qr = new Html5Qrcode(READER_ELEMENT_ID);
-      scannerRef.current = qr;
-      await qr.start(
-        { facingMode: 'environment' },
-        { fps: 10, qrbox: { width: 220, height: 220 } },
-        (decodedText) => {
-          void stopCamera();
-          void verifyCode(decodedText);
-        },
-        () => {
-          // Ignore per-frame decode misses
+
+      let cameraSource = overrideCameraId || selectedCameraId || null;
+      try {
+        const detected = await Html5Qrcode.getCameras();
+        if (Array.isArray(detected) && detected.length > 0) {
+          setCameras(detected);
+          if (!cameraSource || !detected.some((d) => d.id === cameraSource)) {
+            cameraSource = pickPreferredCamera(detected);
+          }
+          if (cameraSource) {
+            setSelectedCameraId(cameraSource);
+          }
         }
-      );
+      } catch {
+        // Permission may prompt on qr.start() if enumerateDevices didn't populate labels yet
+      }
+
+      const containerEl = document.getElementById(READER_ELEMENT_ID);
+      const containerWidth = containerEl?.clientWidth || 360;
+      const boxSize = Math.min(220, Math.max(150, Math.floor(containerWidth * 0.6)));
+
+      const qr = new Html5Qrcode(READER_ELEMENT_ID, { verbose: false });
+      scannerRef.current = qr;
+
+      const scanConfig = {
+        fps: 10,
+        qrbox: { width: boxSize, height: boxSize },
+        aspectRatio: 1.333334,
+      };
+
+      const onDecoded = (decodedText) => {
+        void stopCamera();
+        void verifyCode(decodedText);
+      };
+
+      try {
+        await qr.start(
+          cameraSource || { facingMode: 'environment' },
+          scanConfig,
+          onDecoded,
+          () => {}
+        );
+      } catch {
+        await qr.start({ facingMode: 'user' }, scanConfig, onDecoded, () => {});
+      }
+
+      // Refresh camera list after permission is granted so labels populate
+      try {
+        const postPermCameras = await Html5Qrcode.getCameras();
+        if (Array.isArray(postPermCameras) && postPermCameras.length > 0) {
+          setCameras(postPermCameras);
+          if (!cameraSource) {
+            setSelectedCameraId(postPermCameras[0].id);
+          }
+        }
+      } catch {
+        // Ignore
+      }
+
       setCameraActive(true);
     } catch (err) {
       scannerRef.current = null;
@@ -114,6 +171,13 @@ export function QrScannerView({
     }
   };
 
+  const handleCameraSwitch = async (nextId) => {
+    setSelectedCameraId(nextId);
+    if (cameraActive) {
+      await startCamera(nextId);
+    }
+  };
+
   const handleScanImageFile = async (e) => {
     const file = e.target.files?.[0];
     e.target.value = '';
@@ -122,8 +186,8 @@ export function QrScannerView({
     setLookingUp(true);
     try {
       await stopCamera();
-      const qr = new Html5Qrcode(READER_ELEMENT_ID);
-      const decoded = await qr.scanFile(file, true);
+      const qr = new Html5Qrcode(FILE_READER_ELEMENT_ID, { verbose: false });
+      const decoded = await qr.scanFile(file, false);
       qr.clear();
       await verifyCode(decoded);
     } catch {
@@ -162,21 +226,42 @@ export function QrScannerView({
         </div>
 
         <div className="p-5 space-y-4">
-          <div className="border border-[#E2E6EC] rounded-md bg-[#F9FAFB] overflow-hidden">
-            <div
-              id={READER_ELEMENT_ID}
-              className={`w-full ${cameraActive ? 'min-h-[260px]' : 'min-h-[160px] flex items-center justify-center'}`}
-            >
-              {!cameraActive && (
-                <div className="p-6 text-center space-y-2">
+          <div className="relative border border-[#E2E6EC] rounded-md bg-[#F9FAFB] overflow-hidden min-h-[260px]">
+            <div id={READER_ELEMENT_ID} className="w-full min-h-[260px]" />
+            <div id={FILE_READER_ELEMENT_ID} className="hidden" />
+            {!cameraActive && (
+              <div className="absolute inset-0 flex items-center justify-center bg-[#F9FAFB] p-6 text-center pointer-events-none">
+                <div className="space-y-2">
                   <QrCode className="w-8 h-8 text-[#9CA3AF] mx-auto" aria-hidden="true" />
                   <p className="text-xs text-[#6B7280]">
-                    Camera scanner standby. Activate camera or scan a badge code below.
+                    {cameraBusy
+                      ? 'Initializing camera feed...'
+                      : 'Camera scanner standby. Activate camera or scan a badge code below.'}
                   </p>
                 </div>
-              )}
-            </div>
+              </div>
+            )}
           </div>
+
+          {cameras.length > 1 && (
+            <div>
+              <label htmlFor="camera-device-select" className="block text-xs font-medium text-[#374151] mb-1">
+                Camera Source
+              </label>
+              <select
+                id="camera-device-select"
+                value={selectedCameraId}
+                onChange={(e) => void handleCameraSwitch(e.target.value)}
+                className="w-full px-3 py-2 text-xs border border-[#D1D5DB] rounded-md bg-white"
+              >
+                {cameras.map((cam, idx) => (
+                  <option key={cam.id} value={cam.id}>
+                    {cam.label || `Camera ${idx + 1}`}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
 
           <div className="flex flex-wrap items-center gap-2.5">
             {!cameraActive ? (

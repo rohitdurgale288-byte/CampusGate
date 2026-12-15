@@ -93,3 +93,18 @@
     border: 1px solid #D1D5DB !important;
   }
 }
+
+#campusgate-qr-reader {
+  display: block;
+  width: 100%;
+  background-color: #0F172A;
+}
+
+#campusgate-qr-reader video {
+  display: block !important;
+  width: 100% !important;
+  min-height: 260px;
+  max-height: 360px;
+  object-fit: cover;
+}
+

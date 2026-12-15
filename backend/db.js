@@ -26,7 +26,8 @@ export function createPool() {
       password: sqlPassword,
       database: sqlDbName,
       ssl: useSsl ? { rejectUnauthorized: false } : undefined,
-      max: 10,
+      max: process.env.VERCEL ? 3 : 10,
+      idleTimeoutMillis: 10000,
       connectionTimeoutMillis: 15000,
     });
 
